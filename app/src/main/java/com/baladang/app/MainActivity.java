@@ -11,8 +11,14 @@ import android.content.Context;
 import android.content.Intent;
 import android.content.pm.PackageManager;
 import android.database.Cursor;
+import android.location.Location;
+import android.location.LocationListener;
+import android.location.LocationManager;
 import android.net.Uri;
+import android.os.Build;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
 import android.provider.CalendarContract;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
@@ -23,14 +29,28 @@ import android.widget.Toast;
 import org.json.JSONArray;
 import org.json.JSONObject;
 
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.nio.charset.StandardCharsets;
+import java.text.SimpleDateFormat;
 import java.util.Calendar;
+import java.util.Date;
+import java.util.Locale;
 import java.util.TimeZone;
 
 public class MainActivity extends Activity {
 
-    private static final int REQ_CAL = 1001;
+    private static final int REQ_CAL = 2001;
+    private static final int REQ_LOC = 2002;
+    private static final int REQ_NOTIF = 2003;
+    private static final int REQ_SAVE = 2004;
+    private static final int REQ_OPEN = 2005;
+
     private WebView web;
     private String pendingCal = null;
+    private String pendingSave = null;
+    private boolean locating = false;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -44,7 +64,7 @@ public class MainActivity extends Activity {
         s.setAllowContentAccess(false);
         s.setTextZoom(100);
         if (s.getUserAgentString() != null) {
-            s.setUserAgentString(s.getUserAgentString() + " Baladang/1.0");
+            s.setUserAgentString(s.getUserAgentString() + " Baladang/2.0");
         }
         web.setWebViewClient(new WebViewClient() {
             @Override
@@ -55,6 +75,18 @@ public class MainActivity extends Activity {
         web.addJavascriptInterface(new Bridge(), "Android");
         setContentView(web);
         web.loadUrl("file:///android_asset/index.html");
+
+        Notifier.ensureChannel(this);
+        Reminder.scheduleAll(this);
+        askNotificationPermission();
+    }
+
+    private void askNotificationPermission() {
+        if (Build.VERSION.SDK_INT >= 33
+                && checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS)
+                != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.POST_NOTIFICATIONS}, REQ_NOTIF);
+        }
     }
 
     @Override
@@ -75,12 +107,134 @@ public class MainActivity extends Activity {
         });
     }
 
+    private void js(final String code) {
+        runOnUiThread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    if (web != null) web.evaluateJavascript(code, null);
+                } catch (Exception ignored) {
+                }
+            }
+        });
+    }
+
     /* -------------------- jembatan JS -------------------- */
     private class Bridge {
 
         @JavascriptInterface
         public void toast(String msg) {
             MainActivity.this.toast(msg);
+        }
+
+        /** Simpan cermin data supaya alarm bisa menghitung tanpa WebView. */
+        @JavascriptInterface
+        public void syncData(String json) {
+            Store.saveData(MainActivity.this, json);
+        }
+
+        @JavascriptInterface
+        public void setReminders(String pagi, String malam) {
+            Store.saveTimes(MainActivity.this, pagi, malam);
+            Reminder.scheduleAll(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public String getWeatherCache() {
+            return Store.loadWeather(MainActivity.this);
+        }
+
+        /** Tombol "Kirim contoh": susun pesan seperti alarm sungguhan. */
+        @JavascriptInterface
+        public void testNotify(final String slot) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String weather = null;
+                        double lat = Store.lat(MainActivity.this);
+                        double lon = Store.lon(MainActivity.this);
+                        if (!Double.isNaN(lat) && !Double.isNaN(lon)) {
+                            weather = Weather.fetch(lat, lon);
+                            if (weather != null) Store.saveWeather(MainActivity.this, weather);
+                        }
+                        if (weather == null) weather = Store.loadWeather(MainActivity.this);
+
+                        Messages.Out out = Messages.build(
+                                slot == null ? "pagi" : slot,
+                                Store.loadData(MainActivity.this), weather);
+                        Notifier.post(MainActivity.this,
+                                "malam".equals(slot) ? 2 : 1, out.title, out.body);
+                        toast("Contoh notifikasi dikirim");
+                    } catch (Exception e) {
+                        toast("Gagal kirim contoh notifikasi");
+                    }
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void refreshWeather(final double lat, final double lon) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    String w = Weather.fetch(lat, lon);
+                    if (w == null) {
+                        js("window.__onWeather('')");
+                        return;
+                    }
+                    Store.saveWeather(MainActivity.this, w);
+                    js("window.__onWeather(" + w + ")");
+                }
+            }).start();
+        }
+
+        @JavascriptInterface
+        public void requestLocation() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    startLocate();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void saveBackup(final String json) {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    pendingSave = json;
+                    String name = "baladang-" + new SimpleDateFormat("yyyyMMdd", Locale.US)
+                            .format(new Date()) + ".json";
+                    Intent i = new Intent(Intent.ACTION_CREATE_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("application/json");
+                    i.putExtra(Intent.EXTRA_TITLE, name);
+                    try {
+                        startActivityForResult(i, REQ_SAVE);
+                    } catch (Exception e) {
+                        toast("Tidak ada aplikasi penyimpan file");
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void openBackup() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    Intent i = new Intent(Intent.ACTION_OPEN_DOCUMENT);
+                    i.addCategory(Intent.CATEGORY_OPENABLE);
+                    i.setType("*/*");
+                    try {
+                        startActivityForResult(i, REQ_OPEN);
+                    } catch (Exception e) {
+                        toast("Tidak ada aplikasi pemilih file");
+                    }
+                }
+            });
         }
 
         @JavascriptInterface
@@ -136,9 +290,142 @@ public class MainActivity extends Activity {
         }
     }
 
+    /* -------------------- lokasi -------------------- */
+    private void startLocate() {
+        if (checkSelfPermission(Manifest.permission.ACCESS_FINE_LOCATION) != PackageManager.PERMISSION_GRANTED
+                && checkSelfPermission(Manifest.permission.ACCESS_COARSE_LOCATION) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{
+                    Manifest.permission.ACCESS_FINE_LOCATION,
+                    Manifest.permission.ACCESS_COARSE_LOCATION
+            }, REQ_LOC);
+            return;
+        }
+        doLocate();
+    }
+
+    private void doLocate() {
+        if (locating) return;
+        locating = true;
+        final LocationManager lm = (LocationManager) getSystemService(Context.LOCATION_SERVICE);
+        if (lm == null) {
+            finishLocate(null, "Layanan lokasi tidak tersedia");
+            return;
+        }
+
+        Location best = null;
+        try {
+            for (String p : new String[]{LocationManager.GPS_PROVIDER, LocationManager.NETWORK_PROVIDER}) {
+                Location l = lm.getLastKnownLocation(p);
+                if (l == null) continue;
+                if (best == null || l.getTime() > best.getTime()) best = l;
+            }
+        } catch (Exception ignored) {
+        }
+
+        final Location last = best;
+        if (last != null && System.currentTimeMillis() - last.getTime() < 10 * 60 * 1000L) {
+            finishLocate(last, null);
+            return;
+        }
+
+        final LocationListener listener = new LocationListener() {
+            @Override
+            public void onLocationChanged(Location location) {
+                finishLocate(location, null);
+            }
+
+            @Override
+            public void onStatusChanged(String provider, int status, Bundle extras) {
+            }
+
+            @Override
+            public void onProviderEnabled(String provider) {
+            }
+
+            @Override
+            public void onProviderDisabled(String provider) {
+            }
+        };
+
+        try {
+            lm.requestSingleUpdate(LocationManager.GPS_PROVIDER, listener, Looper.getMainLooper());
+            lm.requestSingleUpdate(LocationManager.NETWORK_PROVIDER, listener, Looper.getMainLooper());
+        } catch (Exception ignored) {
+        }
+
+        new Handler(Looper.getMainLooper()).postDelayed(new Runnable() {
+            @Override
+            public void run() {
+                if (!locating) return;
+                if (last != null) {
+                    finishLocate(last, null);
+                } else {
+                    finishLocate(null, "GPS belum dapat - coba di luar ruangan, atau isi manual");
+                }
+            }
+        }, 12000);
+    }
+
+    private void finishLocate(Location l, String err) {
+        if (!locating) return;
+        locating = false;
+        if (l == null) {
+            js("window.__onLocationError(" + JSONObject.quote(err == null ? "Lokasi tidak ditemukan" : err) + ")");
+            return;
+        }
+        Store.saveLocation(this, l.getLatitude(), l.getLongitude());
+        js("window.__onLocation(" + l.getLatitude() + "," + l.getLongitude() + ")");
+    }
+
+    /* -------------------- hasil aktivitas -------------------- */
+    @Override
+    protected void onActivityResult(int req, int code, Intent data) {
+        super.onActivityResult(req, code, data);
+
+        if (req == REQ_SAVE) {
+            if (code != RESULT_OK || data == null || data.getData() == null) {
+                pendingSave = null;
+                return;
+            }
+            try {
+                OutputStream os = getContentResolver().openOutputStream(data.getData());
+                if (os != null) {
+                    os.write(pendingSave.getBytes(StandardCharsets.UTF_8));
+                    os.close();
+                    toast("Cadangan tersimpan");
+                }
+            } catch (Exception e) {
+                toast("Gagal menyimpan cadangan");
+            }
+            pendingSave = null;
+            return;
+        }
+
+        if (req == REQ_OPEN) {
+            if (code != RESULT_OK || data == null || data.getData() == null) return;
+            try {
+                ContentResolver cr = getContentResolver();
+                InputStream in = cr.openInputStream(data.getData());
+                ByteArrayOutputStream bo = new ByteArrayOutputStream();
+                byte[] buf = new byte[4096];
+                int n;
+                while (in != null && (n = in.read(buf)) > 0) bo.write(buf, 0, n);
+                if (in != null) in.close();
+
+                String text = new String(bo.toByteArray(), StandardCharsets.UTF_8);
+                // validasi ringan: harus JSON dengan kunci lahan
+                new JSONObject(text);
+                js("window.__onImport(" + JSONObject.quote(text) + ")");
+            } catch (Exception e) {
+                toast("File cadangan tidak dikenali");
+            }
+        }
+    }
+
     @Override
     public void onRequestPermissionsResult(int code, String[] perms, int[] res) {
         super.onRequestPermissionsResult(code, perms, res);
+
         if (code == REQ_CAL) {
             boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
             if (ok && pendingCal != null) {
@@ -148,6 +435,15 @@ public class MainActivity extends Activity {
             } else {
                 pendingCal = null;
                 toast("Izin kalender ditolak - jadwal tidak disimpan");
+            }
+        }
+
+        if (code == REQ_LOC) {
+            boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+            if (ok) {
+                doLocate();
+            } else {
+                js("window.__onLocationError('Izin lokasi ditolak - isi koordinat manual')");
             }
         }
     }
@@ -210,6 +506,7 @@ public class MainActivity extends Activity {
                     toast("Gagal menulis kalender");
                     return;
                 }
+
                 final int total = n;
                 final int dup = skip;
                 runOnUiThread(new Runnable() {

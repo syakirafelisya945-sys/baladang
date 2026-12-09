@@ -35,23 +35,38 @@
           "Segoe UI",
           Roboto,
           sans-serif;
-        padding: 14px 13px calc(96px + env(safe-area-inset-bottom));
+        padding: 14px 13px calc(74px + env(safe-area-inset-bottom));
         -webkit-text-size-adjust: 100%;
       }
       header {
         display: flex;
         align-items: baseline;
+        justify-content: space-between;
         gap: 8px;
-        margin: 2px 0 14px;
+        margin: 2px 0 12px;
       }
       h1 {
-        font-size: 23px;
+        font-size: 22px;
         margin: 0;
         letter-spacing: 0.3px;
       }
       .sub {
         color: var(--dim);
         font-size: 11.5px;
+        margin-left: 7px;
+      }
+      .wchip {
+        font-size: 11.5px;
+        color: var(--txt);
+        background: var(--card2);
+        border: 1px solid var(--line);
+        border-radius: 999px;
+        padding: 6px 10px;
+        white-space: nowrap;
+        cursor: pointer;
+        max-width: 52%;
+        overflow: hidden;
+        text-overflow: ellipsis;
       }
       .card {
         background: var(--card);
@@ -211,10 +226,15 @@
         color: var(--red);
         border-color: #3f2525;
       }
+      button.mini {
+        padding: 7px 10px;
+        font-size: 12px;
+        border-radius: 9px;
+      }
       .fab {
         position: fixed;
         right: 14px;
-        bottom: calc(16px + env(safe-area-inset-bottom));
+        bottom: calc(70px + env(safe-area-inset-bottom));
         background: var(--lime);
         color: #0b1a10;
         border: 0;
@@ -228,7 +248,7 @@
       }
       .empty {
         text-align: center;
-        padding: 46px 18px;
+        padding: 40px 18px;
         color: var(--dim);
         font-size: 13.5px;
         line-height: 1.7;
@@ -236,6 +256,37 @@
       .empty .big {
         font-size: 34px;
         margin-bottom: 10px;
+      }
+      .nav {
+        position: fixed;
+        left: 0;
+        right: 0;
+        bottom: 0;
+        display: flex;
+        background: #0e2117;
+        border-top: 1px solid var(--line);
+        padding-bottom: env(safe-area-inset-bottom);
+        z-index: 8;
+      }
+      .nav button {
+        flex: 1;
+        background: transparent;
+        border: 0;
+        border-radius: 0;
+        padding: 11px 4px 12px;
+        font-size: 11px;
+        color: var(--dim);
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 3px;
+      }
+      .nav button .ic {
+        font-size: 17px;
+        line-height: 1;
+      }
+      .nav button.on {
+        color: var(--lime);
       }
       .overlay {
         position: fixed;
@@ -254,6 +305,8 @@
         border-radius: 20px 20px 0 0;
         padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
         border-top: 1px solid var(--line);
+        max-height: 92vh;
+        overflow: auto;
       }
       .sheet h2 {
         margin: 0 0 14px;
@@ -265,7 +318,8 @@
         color: var(--dim);
         margin: 0 0 5px;
       }
-      input {
+      input,
+      select {
         width: 100%;
         background: #0e2117;
         border: 1px solid var(--line);
@@ -276,7 +330,8 @@
         font-family: inherit;
         margin-bottom: 12px;
       }
-      input[type="date"] {
+      input[type="date"],
+      input[type="time"] {
         color-scheme: dark;
       }
       .tip {
@@ -306,21 +361,98 @@
         opacity: 1;
         transform: translateX(-50%) translateY(0);
       }
+      .h2 {
+        font-size: 13px;
+        color: var(--dim);
+        margin: 18px 0 8px;
+        letter-spacing: 0.4px;
+        text-transform: uppercase;
+      }
+      .krow {
+        display: flex;
+        justify-content: space-between;
+        gap: 10px;
+        font-size: 13px;
+        padding: 7px 0;
+        border-top: 1px solid #1f3a29;
+      }
+      .krow:first-child {
+        border-top: 0;
+      }
+      .krow .v {
+        color: var(--txt);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .tot {
+        display: flex;
+        justify-content: space-between;
+        font-size: 14px;
+        font-weight: 700;
+        padding-top: 9px;
+        margin-top: 6px;
+        border-top: 1px solid var(--line);
+      }
+      .up {
+        color: var(--lime);
+      }
+      .down {
+        color: var(--red);
+      }
+      .chips {
+        display: flex;
+        flex-wrap: wrap;
+        gap: 7px;
+        margin-bottom: 10px;
+      }
+      .chip {
+        font-size: 12px;
+        padding: 7px 11px;
+        border-radius: 999px;
+        background: var(--card2);
+        border: 1px solid var(--line);
+      }
+      .chip.on {
+        background: var(--lime);
+        color: #0b1a10;
+        border-color: var(--lime);
+      }
+      .wlist {
+        font-size: 12.5px;
+        line-height: 1.9;
+        color: var(--dim);
+      }
+      .wlist b {
+        color: var(--txt);
+      }
     </style>
   </head>
   <body>
     <header>
-      <h1>Baladang</h1>
-      <span class="sub">asisten ladang</span>
+      <div>
+        <h1>Baladang<span class="sub">asisten ladang</span></h1>
+      </div>
+      <div class="wchip" id="wchip">cuaca --</div>
     </header>
 
-    <div id="app"></div>
+    <div id="v-ladang"></div>
+    <div id="v-uang" style="display: none"></div>
+    <div id="v-setelan" style="display: none"></div>
 
-    <button class="fab" id="fab">+ Tambah lahan</button>
+    <button class="fab" id="fab">+ Lahan</button>
 
-    <div class="overlay" id="ov">
+    <nav class="nav">
+      <button data-tab="ladang" class="on">
+        <span class="ic">&#127806;</span>Ladang
+      </button>
+      <button data-tab="uang"><span class="ic">&#128176;</span>Uang</button>
+      <button data-tab="setelan"><span class="ic">&#9881;</span>Setelan</button>
+    </nav>
+
+    <!-- sheet lahan -->
+    <div class="overlay" id="ovLahan">
       <div class="sheet">
-        <h2 id="ovTitle">Tambah lahan</h2>
+        <h2 id="ovLahanTitle">Tambah lahan</h2>
         <label>Nama lahan</label>
         <input id="fNama" placeholder="Lahan 1" autocomplete="off" />
         <label>Benih (kg)</label>
@@ -338,8 +470,73 @@
           Pupuk dihitung 1 karung per kg benih, Urea : Phonska = 1 : 2.
         </div>
         <div class="btns" style="margin-top: 16px">
-          <button class="primary" id="ovSave" style="flex: 1">Simpan</button>
-          <button class="ghost" id="ovCancel">Batal</button>
+          <button class="primary" id="btnLahanSave" style="flex: 1">
+            Simpan
+          </button>
+          <button class="ghost" id="btnLahanCancel">Batal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- sheet biaya -->
+    <div class="overlay" id="ovBiaya">
+      <div class="sheet">
+        <h2>Catat biaya</h2>
+        <label>Kategori</label>
+        <select id="fKat"></select>
+        <label>Nominal (Rp)</label>
+        <input
+          id="fNominal"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          placeholder="150000"
+        />
+        <label>Tanggal</label>
+        <input id="fTglBiaya" type="date" />
+        <label>Keterangan (opsional)</label>
+        <input
+          id="fKet"
+          placeholder="mis. 2 karung Phonska"
+          autocomplete="off"
+        />
+        <div class="btns" style="margin-top: 8px">
+          <button class="primary" id="btnBiayaSave" style="flex: 1">
+            Simpan
+          </button>
+          <button class="ghost" id="btnBiayaCancel">Batal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- sheet panen -->
+    <div class="overlay" id="ovPanen">
+      <div class="sheet">
+        <h2>Hasil panen</h2>
+        <label>Hasil (kg)</label>
+        <input
+          id="fKg"
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step="0.5"
+          placeholder="350"
+        />
+        <label>Harga jual (Rp/kg)</label>
+        <input
+          id="fHarga"
+          type="number"
+          inputmode="numeric"
+          min="0"
+          placeholder="4500"
+        />
+        <label>Tanggal panen</label>
+        <input id="fTglPanen" type="date" />
+        <div class="btns" style="margin-top: 8px">
+          <button class="primary" id="btnPanenSave" style="flex: 1">
+            Simpan
+          </button>
+          <button class="ghost" id="btnPanenCancel">Batal</button>
         </div>
       </div>
     </div>
@@ -350,7 +547,8 @@
       (function () {
         "use strict";
 
-        var LS = "baladang.v1";
+        var LS_NEW = "baladang.v2";
+        var LS_OLD = "baladang.v1";
         var MON = [
           "Jan",
           "Feb",
@@ -367,41 +565,25 @@
         ];
 
         var TASKS = [
-          { hst: 0, k: "tanam", core: true, label: "Tugal / tanam" },
-          { hst: 7, k: "sulam", core: false, label: "Cek tumbuh + penyulaman" },
-          {
-            hst: 11,
-            k: "pupuk1",
-            core: true,
-            label: "Pupuk 1 — semua Phonska + 1/3 Urea",
-          },
-          { hst: 18, k: "siang", core: false, label: "Penyiangan / kored" },
-          {
-            hst: 29,
-            k: "pupuk2",
-            core: true,
-            label: "Pupuk 2 — sisa Urea + pembumbunan",
-          },
-          {
-            hst: 38,
-            k: "hama1",
-            core: true,
-            label: "Semprot hama 1 (ulat / penggerek)",
-          },
-          {
-            hst: 48,
-            k: "hama2",
-            core: false,
-            label: "Semprot hama 2 (bila perlu)",
-          },
-          { hst: 62, k: "cek1", core: false, label: "Cek penggerek tongkol" },
-          {
-            hst: 78,
-            k: "cek2",
-            core: false,
-            label: "Cek akhir + persiapan panen",
-          },
-          { hst: 105, k: "panen", core: true, label: "Panen" },
+          { hst: 0, k: "tanam", label: "Tugal / tanam" },
+          { hst: 7, k: "sulam", label: "Cek tumbuh + penyulaman" },
+          { hst: 11, k: "pupuk1", label: "Pupuk 1 — semua Phonska + 1/3 Urea" },
+          { hst: 18, k: "siang", label: "Penyiangan / kored" },
+          { hst: 29, k: "pupuk2", label: "Pupuk 2 — sisa Urea + pembumbunan" },
+          { hst: 38, k: "hama1", label: "Semprot hama 1 (ulat / penggerek)" },
+          { hst: 48, k: "hama2", label: "Semprot hama 2 (bila perlu)" },
+          { hst: 62, k: "cek1", label: "Cek penggerek tongkol" },
+          { hst: 78, k: "cek2", label: "Cek akhir + persiapan panen" },
+          { hst: 105, k: "panen", label: "Panen" },
+        ];
+
+        var KAT_DEFAULT = [
+          "Benih",
+          "Pupuk",
+          "Obat",
+          "Upah",
+          "Olah lahan",
+          "Lain-lain",
         ];
 
         /* ---------- util waktu ---------- */
@@ -438,89 +620,13 @@
         function fmtShort(d) {
           return d.getDate() + " " + MON[d.getMonth()];
         }
-
-        /* ---------- data ---------- */
-        function load() {
-          try {
-            var r = localStorage.getItem(LS);
-            if (r) {
-              var o = JSON.parse(r);
-              if (o && o.lahan && o.lahan.length >= 0) return o;
-            }
-          } catch (e) {}
-          return { lahan: [] };
-        }
-        function save() {
-          try {
-            localStorage.setItem(LS, JSON.stringify(db));
-          } catch (e) {}
-        }
-        var db = load();
-
-        /* ---------- perhitungan ---------- */
-        function benih(l) {
-          return Number(l.benih) || 0;
-        }
-        function karung(l) {
-          return benih(l);
-        }
-        function ureaTotal(l) {
-          return karung(l) / 3;
-        }
-        function phonskaTotal(l) {
-          return (karung(l) * 2) / 3;
-        }
         function num(x) {
           return (Math.round(x * 10) / 10).toString().replace(".", ",");
         }
-
-        function tasksOf(l) {
-          var t0 = parseD(l.tanam);
-          return TASKS.map(function (t) {
-            var due = addDays(t0, t.hst);
-            return {
-              k: t.k,
-              label: t.label,
-              core: t.core,
-              hst: t.hst,
-              due: due,
-              done: !!(l.done && l.done[t.k]),
-            };
-          });
+        function rp(n) {
+          n = Math.round(Number(n) || 0);
+          return "Rp " + n.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ".");
         }
-        function nextTask(l) {
-          var arr = tasksOf(l);
-          for (var i = 0; i < arr.length; i++) {
-            if (!arr[i].done) return arr[i];
-          }
-          return null;
-        }
-        function status(t) {
-          var d = diffDays(today(), t.due);
-          if (t.done) return { cls: "", txt: "" };
-          if (d < 0)
-            return { cls: "b-late", txt: "telat " + -d + " hr", lvl: 2 };
-          if (d === 0) return { cls: "b-today", txt: "hari ini", lvl: 1 };
-          if (d <= 3) return { cls: "b-soon", txt: d + " hr lagi", lvl: 0 };
-          return { cls: "", txt: "", lvl: -1 };
-        }
-        function progress(l) {
-          var arr = tasksOf(l),
-            n = 0;
-          for (var i = 0; i < arr.length; i++) {
-            if (arr[i].done) n++;
-          }
-          return Math.round((n * 100) / arr.length);
-        }
-        function sorted() {
-          return db.lahan.slice().sort(function (a, b) {
-            return parseD(a.tanam) - parseD(b.tanam);
-          });
-        }
-
-        /* ---------- render ---------- */
-        var app = document.getElementById("app");
-
         function esc(s) {
           return String(s).replace(/[&<>"']/g, function (c) {
             return {
@@ -533,131 +639,698 @@
           });
         }
 
-        function render() {
-          var list = sorted();
-          if (!list.length) {
-            app.innerHTML =
-              '<div class="empty"><div class="big">&#127806;</div>' +
-              "Belum ada lahan.<br>Tekan <b>+ Tambah lahan</b> untuk mulai mencatat jadwal jagung.</div>";
-            return;
-          }
-          var html = "";
-          list.forEach(function (l) {
-            var arr = tasksOf(l),
-              nt = nextTask(l),
-              pr = progress(l);
-            var hstNow = diffDays(parseD(l.tanam), today());
-            var hstTxt = hstNow < 0 ? "H" + hstNow : "H-" + hstNow;
-
-            html += '<div class="card" data-id="' + l.id + '">';
-            html +=
-              '<div class="row"><div><div class="name">' +
-              esc(l.nama) +
-              "</div>" +
-              '<div class="meta">' +
-              num(benih(l)) +
-              " kg benih &middot; tanam " +
-              fmt(parseD(l.tanam)) +
-              "</div></div>" +
-              '<div class="hst">' +
-              hstTxt +
-              "</div></div>";
-            html += '<div class="bar"><i style="width:' + pr + '%"></i></div>';
-
-            if (nt) {
-              var st = status(nt);
-              html +=
-                '<div class="next">Berikutnya: <b>' +
-                esc(nt.label) +
-                "</b> &middot; " +
-                fmt(nt.due) +
-                (st.txt
-                  ? ' <span class="badge ' + st.cls + '">' + st.txt + "</span>"
-                  : "") +
-                "</div>";
-            } else {
-              html +=
-                '<div class="next">Semua tugas selesai. Siap panen berikutnya. &#127881;</div>';
-            }
-
-            html +=
-              '<div class="pupuk">Pupuk total <b>' +
-              num(karung(l)) +
-              " karung</b> &mdash; Urea <b>" +
-              num(ureaTotal(l)) +
-              "</b>, Phonska <b>" +
-              num(phonskaTotal(l)) +
-              "</b><br>" +
-              "Pupuk 1 (H-11): Phonska " +
-              num(phonskaTotal(l)) +
-              " + Urea " +
-              num(ureaTotal(l) / 3) +
-              " &middot; " +
-              "Pupuk 2 (H-29): Urea " +
-              num((ureaTotal(l) * 2) / 3) +
-              "</div>";
-
-            arr.forEach(function (t) {
-              var s = status(t);
-              html +=
-                '<div class="task' +
-                (t.done ? " done" : "") +
-                '" data-id="' +
-                l.id +
-                '" data-k="' +
-                t.k +
-                '">' +
-                '<div class="box">' +
-                (t.done ? "&#10003;" : "") +
-                "</div>" +
-                '<div><div class="t">' +
-                esc(t.label) +
-                (s.txt
-                  ? ' <span class="badge ' + s.cls + '">' + s.txt + "</span>"
-                  : "") +
-                '</div><div class="d">H-' +
-                t.hst +
-                " &middot; " +
-                fmt(t.due) +
-                "</div></div></div>";
-            });
-
-            html +=
-              '<div class="btns">' +
-              '<button class="primary" data-act="cal" data-id="' +
-              l.id +
-              '">Simpan ke kalender</button>' +
-              '<button data-act="share" data-id="' +
-              l.id +
-              '">Bagikan</button>' +
-              '<button class="ghost" data-act="edit" data-id="' +
-              l.id +
-              '">Edit</button>' +
-              '<button class="ghost danger" data-act="del" data-id="' +
-              l.id +
-              '">Hapus</button>' +
-              "</div>";
-            html += "</div>";
+        /* ---------- data ---------- */
+        function blank() {
+          return {
+            versi: 2,
+            lahan: [],
+            settings: {
+              lat: null,
+              lon: null,
+              lokasi: "",
+              jamPagi: "05:30",
+              jamMalam: "20:00",
+              kategori: KAT_DEFAULT.slice(),
+            },
+          };
+        }
+        function migrate(o) {
+          var b = blank();
+          if (!o) return b;
+          b.lahan = (o.lahan || []).map(function (l) {
+            return {
+              id: l.id || "l" + Math.random().toString(36).slice(2),
+              nama: l.nama || "Lahan",
+              benih: Number(l.benih) || 0,
+              tanam: l.tanam || ymd(today()),
+              done: l.done || {},
+              biaya: l.biaya || [],
+              panen: l.panen || null,
+              arsip: !!l.arsip,
+            };
           });
-          app.innerHTML = html;
+          if (o.settings) b.settings = Object.assign(b.settings, o.settings);
+          if (!b.settings.kategori || !b.settings.kategori.length)
+            b.settings.kategori = KAT_DEFAULT.slice();
+          return b;
+        }
+        function load() {
+          try {
+            var r = localStorage.getItem(LS_NEW);
+            if (r) return migrate(JSON.parse(r));
+            var old = localStorage.getItem(LS_OLD);
+            if (old) return migrate(JSON.parse(old));
+          } catch (e) {}
+          return blank();
         }
 
-        /* ---------- aksi ---------- */
+        var db = load();
+        var state = {
+          tab: "ladang",
+          weather: null,
+          editId: null,
+          biayaLahan: null,
+          panenLahan: null,
+        };
+
+        function syncNative() {
+          try {
+            if (typeof Android !== "undefined" && Android.syncData)
+              Android.syncData(JSON.stringify(db));
+          } catch (e) {}
+          try {
+            if (typeof Android !== "undefined" && Android.setReminders)
+              Android.setReminders(
+                db.settings.jamPagi || "05:30",
+                db.settings.jamMalam || "20:00",
+              );
+          } catch (e) {}
+        }
+        function save(renderNow) {
+          try {
+            localStorage.setItem(LS_NEW, JSON.stringify(db));
+          } catch (e) {}
+          syncNative();
+          if (renderNow !== false) render();
+        }
+
+        /* ---------- perhitungan lahan ---------- */
+        function benih(l) {
+          return Number(l.benih) || 0;
+        }
+        function karung(l) {
+          return benih(l);
+        }
+        function ureaTotal(l) {
+          return karung(l) / 3;
+        }
+        function phonskaTotal(l) {
+          return (karung(l) * 2) / 3;
+        }
+
+        function tasksOf(l) {
+          var t0 = parseD(l.tanam);
+          return TASKS.map(function (t) {
+            return {
+              k: t.k,
+              label: t.label,
+              hst: t.hst,
+              due: addDays(t0, t.hst),
+              done: !!(l.done && l.done[t.k]),
+            };
+          });
+        }
+        function nextTask(l) {
+          var arr = tasksOf(l);
+          for (var i = 0; i < arr.length; i++) {
+            if (!arr[i].done) return arr[i];
+          }
+          return null;
+        }
+        function statusOf(t) {
+          if (t.done) return { cls: "", txt: "" };
+          var d = diffDays(today(), t.due);
+          if (d < 0) return { cls: "b-late", txt: "telat " + -d + " hr" };
+          if (d === 0) return { cls: "b-today", txt: "hari ini" };
+          if (d <= 3) return { cls: "b-soon", txt: d + " hr lagi" };
+          return { cls: "", txt: "" };
+        }
+        function progress(l) {
+          var arr = tasksOf(l),
+            n = 0;
+          for (var i = 0; i < arr.length; i++) {
+            if (arr[i].done) n++;
+          }
+          return Math.round((n * 100) / arr.length);
+        }
         function byId(id) {
           for (var i = 0; i < db.lahan.length; i++) {
             if (db.lahan[i].id === id) return db.lahan[i];
           }
           return null;
         }
-        function toggle(id, k) {
-          var l = byId(id);
-          if (!l) return;
-          l.done = l.done || {};
-          if (l.done[k]) delete l.done[k];
-          else l.done[k] = 1;
-          save();
-          render();
+        function aktif() {
+          return db.lahan.filter(function (l) {
+            return !l.arsip;
+          });
         }
+        function arsip() {
+          return db.lahan.filter(function (l) {
+            return l.arsip;
+          });
+        }
+
+        /* ---------- uang ---------- */
+        function totalBiaya(l) {
+          var s = 0;
+          (l.biaya || []).forEach(function (b) {
+            s += Number(b.nominal) || 0;
+          });
+          return s;
+        }
+        function pendapatan(l) {
+          if (!l.panen) return 0;
+          return (Number(l.panen.kg) || 0) * (Number(l.panen.harga) || 0);
+        }
+        function untung(l) {
+          return pendapatan(l) - totalBiaya(l);
+        }
+
+        /* ---------- cuaca ---------- */
+        var WCODE = {
+          0: "cerah",
+          1: "cerah berawan",
+          2: "berawan",
+          3: "mendung",
+          45: "berkabut",
+          48: "berkabut",
+          51: "gerimis",
+          53: "gerimis",
+          55: "gerimis",
+          56: "gerimis beku",
+          57: "gerimis beku",
+          61: "hujan ringan",
+          63: "hujan",
+          65: "hujan lebat",
+          66: "hujan beku",
+          67: "hujan beku",
+          71: "salju",
+          73: "salju",
+          75: "salju lebat",
+          77: "butiran salju",
+          80: "hujan lokal",
+          81: "hujan lokal",
+          82: "hujan deras",
+          85: "hujan salju",
+          86: "hujan salju lebat",
+          95: "hujan + petir",
+          96: "hujan + petir",
+          99: "hujan + petir",
+        };
+        function wdesc(c) {
+          return WCODE[c] || "berawan";
+        }
+        function daysAgo(ms) {
+          return (Date.now() - ms) / 86400000;
+        }
+
+        function weatherChip() {
+          var el = document.getElementById("wchip");
+          if (
+            !state.weather ||
+            !state.weather.days ||
+            !state.weather.days.length
+          ) {
+            el.textContent = "cuaca --";
+            return;
+          }
+          var d = state.weather.days[0];
+          var txt = Math.round(d.tmax) + "° " + wdesc(d.code);
+          if (d.prob > 0) txt += " · " + d.prob + "%";
+          if (daysAgo(state.weather.fetched) > 1.2) txt = "lama · " + txt;
+          el.textContent = txt;
+        }
+
+        function refreshWeather(silent) {
+          var s = db.settings;
+          if (s.lat === null || s.lon === null || s.lat === undefined) {
+            if (!silent) toast("Atur lokasi cuaca dulu di Setelan");
+            return;
+          }
+          if (typeof Android !== "undefined" && Android.refreshWeather) {
+            Android.refreshWeather(Number(s.lat), Number(s.lon));
+            return;
+          }
+          var url =
+            "https://api.open-meteo.com/v1/forecast?latitude=" +
+            s.lat +
+            "&longitude=" +
+            s.lon +
+            "&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_sum,precipitation_probability_max,wind_speed_10m_max" +
+            "&timezone=Asia%2FJakarta&forecast_days=3";
+          fetch(url)
+            .then(function (r) {
+              return r.json();
+            })
+            .then(function (j) {
+              var days = (j.daily.time || []).map(function (t, i) {
+                return {
+                  date: t,
+                  code: j.daily.weather_code[i],
+                  tmax: j.daily.temperature_2m_max[i],
+                  tmin: j.daily.temperature_2m_min[i],
+                  rain: j.daily.precipitation_sum[i],
+                  prob: j.daily.precipitation_probability_max[i],
+                  wind: j.daily.wind_speed_10m_max[i],
+                };
+              });
+              window.__onWeather(
+                JSON.stringify({ fetched: Date.now(), days: days }),
+              );
+            })
+            .catch(function () {
+              if (!silent) toast("Gagal ambil cuaca");
+            });
+        }
+
+        window.__onWeather = function (json) {
+          try {
+            if (!json) state.weather = null;
+            else if (typeof json === "string") state.weather = JSON.parse(json);
+            else state.weather = json;
+          } catch (e) {
+            state.weather = null;
+          }
+          render();
+        };
+        window.__onLocation = function (lat, lon) {
+          db.settings.lat = Math.round(lat * 10000) / 10000;
+          db.settings.lon = Math.round(lon * 10000) / 10000;
+          save();
+          toast("Lokasi tersimpan");
+          refreshWeather();
+        };
+        window.__onLocationError = function (msg) {
+          toast(msg || "Gagal ambil lokasi");
+        };
+
+        /* awal: pakai cache dari native */
+        (function initWeather() {
+          try {
+            if (typeof Android !== "undefined" && Android.getWeatherCache) {
+              var c = Android.getWeatherCache();
+              if (c) state.weather = JSON.parse(c);
+            }
+          } catch (e) {}
+        })();
+
+        /* ---------- render ---------- */
+        var appL = document.getElementById("v-ladang");
+        var appU = document.getElementById("v-uang");
+        var appS = document.getElementById("v-setelan");
+
+        function render() {
+          weatherChip();
+          renderLadang();
+          renderUang();
+          renderSetelan();
+          document.getElementById("v-ladang").style.display =
+            state.tab === "ladang" ? "" : "none";
+          document.getElementById("v-uang").style.display =
+            state.tab === "uang" ? "" : "none";
+          document.getElementById("v-setelan").style.display =
+            state.tab === "setelan" ? "" : "none";
+          document.getElementById("fab").style.display =
+            state.tab === "ladang" ? "" : "none";
+          var nb = document.querySelectorAll(".nav button");
+          for (var i = 0; i < nb.length; i++) {
+            nb[i].className =
+              nb[i].getAttribute("data-tab") === state.tab ? "on" : "";
+          }
+        }
+
+        function cardLahan(l) {
+          var arr = tasksOf(l),
+            nt = nextTask(l),
+            pr = progress(l);
+          var hstNow = diffDays(parseD(l.tanam), today());
+          var hstTxt = hstNow < 0 ? "H" + hstNow : "H-" + hstNow;
+          var html = '<div class="card">';
+          html +=
+            '<div class="row"><div><div class="name">' +
+            esc(l.nama) +
+            "</div>" +
+            '<div class="meta">' +
+            num(benih(l)) +
+            " kg benih &middot; tanam " +
+            fmt(parseD(l.tanam)) +
+            "</div></div>" +
+            '<div class="hst">' +
+            hstTxt +
+            "</div></div>";
+          html += '<div class="bar"><i style="width:' + pr + '%"></i></div>';
+
+          if (nt) {
+            var st = statusOf(nt);
+            html +=
+              '<div class="next">Berikutnya: <b>' +
+              esc(nt.label) +
+              "</b> &middot; " +
+              fmt(nt.due) +
+              (st.txt
+                ? ' <span class="badge ' + st.cls + '">' + st.txt + "</span>"
+                : "") +
+              "</div>";
+          } else {
+            html +=
+              '<div class="next">Semua tugas selesai. Siap panen berikutnya. &#127881;</div>';
+          }
+
+          html +=
+            '<div class="pupuk">Pupuk total <b>' +
+            num(karung(l)) +
+            " karung</b> &mdash; Urea <b>" +
+            num(ureaTotal(l)) +
+            "</b>, Phonska <b>" +
+            num(phonskaTotal(l)) +
+            "</b><br>" +
+            "Pupuk 1 (H-11): Phonska " +
+            num(phonskaTotal(l)) +
+            " + Urea " +
+            num(ureaTotal(l) / 3) +
+            " &middot; " +
+            "Pupuk 2 (H-29): Urea " +
+            num((ureaTotal(l) * 2) / 3) +
+            "</div>";
+
+          arr.forEach(function (t) {
+            var s = statusOf(t);
+            html +=
+              '<div class="task' +
+              (t.done ? " done" : "") +
+              '" data-id="' +
+              l.id +
+              '" data-k="' +
+              t.k +
+              '">' +
+              '<div class="box">' +
+              (t.done ? "&#10003;" : "") +
+              "</div>" +
+              '<div><div class="t">' +
+              esc(t.label) +
+              (s.txt
+                ? ' <span class="badge ' + s.cls + '">' + s.txt + "</span>"
+                : "") +
+              '</div><div class="d">H-' +
+              t.hst +
+              " &middot; " +
+              fmt(t.due) +
+              "</div></div></div>";
+          });
+
+          html +=
+            '<div class="btns">' +
+            '<button class="primary mini" data-act="cal" data-id="' +
+            l.id +
+            '">Kalender</button>' +
+            '<button class="mini" data-act="share" data-id="' +
+            l.id +
+            '">Bagikan</button>' +
+            '<button class="mini ghost" data-act="edit" data-id="' +
+            l.id +
+            '">Edit</button>' +
+            '<button class="mini ghost" data-act="arsip" data-id="' +
+            l.id +
+            '">Arsip</button>' +
+            '<button class="mini ghost danger" data-act="del" data-id="' +
+            l.id +
+            '">Hapus</button>' +
+            "</div>";
+          html += "</div>";
+          return html;
+        }
+
+        function renderLadang() {
+          var list = aktif().sort(function (a, b) {
+            return parseD(a.tanam) - parseD(b.tanam);
+          });
+          if (!list.length) {
+            appL.innerHTML =
+              '<div class="empty"><div class="big">&#127806;</div>' +
+              "Belum ada lahan.<br>Tekan <b>+ Lahan</b> untuk mulai mencatat jadwal jagung.</div>";
+            return;
+          }
+          var html = "";
+          list.forEach(function (l) {
+            html += cardLahan(l);
+          });
+
+          if (
+            state.weather &&
+            state.weather.days &&
+            state.weather.days.length
+          ) {
+            html +=
+              '<div class="card"><div class="h2" style="margin-top:0">Cuaca 3 hari</div><div class="wlist">';
+            state.weather.days.slice(0, 3).forEach(function (d, i) {
+              var nama = i === 0 ? "Hari ini" : i === 1 ? "Besok" : "Lusa";
+              html +=
+                nama +
+                ": <b>" +
+                wdesc(d.code) +
+                "</b>, " +
+                Math.round(d.tmin) +
+                "–" +
+                Math.round(d.tmax) +
+                "°C" +
+                (d.prob > 0 ? ", hujan " + d.prob + "%" : "") +
+                ", angin " +
+                Math.round(d.wind) +
+                " km/j<br>";
+            });
+            html +=
+              '</div><div class="tip">Sumber: Open-Meteo &middot; diperbarui ' +
+              new Date(state.weather.fetched).toLocaleString("id-ID", {
+                day: "numeric",
+                month: "short",
+                hour: "2-digit",
+                minute: "2-digit",
+              }) +
+              "</div></div>";
+          }
+          appL.innerHTML = html;
+        }
+
+        function renderUang() {
+          var list = aktif();
+          var html = "";
+          var totBiaya = 0,
+            totPanen = 0;
+          list.forEach(function (l) {
+            totBiaya += totalBiaya(l);
+            totPanen += pendapatan(l);
+          });
+
+          html +=
+            '<div class="card">' +
+            '<div class="row"><div class="name">Ringkasan</div></div>' +
+            '<div class="krow"><span>Pengeluaran</span><span class="v">' +
+            rp(totBiaya) +
+            "</span></div>" +
+            '<div class="krow"><span>Pendapatan panen</span><span class="v">' +
+            rp(totPanen) +
+            "</span></div>" +
+            '<div class="tot"><span>Selisih</span><span class="' +
+            (totPanen - totBiaya >= 0 ? "up" : "down") +
+            '">' +
+            rp(totPanen - totBiaya) +
+            "</span></div>" +
+            '<div class="tip">' +
+            list.length +
+            " lahan aktif. Pendapatan dihitung setelah isi hasil panen.</div>" +
+            "</div>";
+
+          if (!list.length) {
+            html += '<div class="empty">Belum ada lahan aktif.</div>';
+          }
+
+          list.forEach(function (l) {
+            var pr = l.panen;
+            html +=
+              '<div class="card">' +
+              '<div class="row"><div><div class="name">' +
+              esc(l.nama) +
+              "</div>" +
+              '<div class="meta">' +
+              num(benih(l)) +
+              " kg benih</div></div>" +
+              '<div class="hst">' +
+              rp(untung(l)) +
+              "</div></div>";
+
+            html +=
+              '<div class="krow"><span>Total biaya</span><span class="v">' +
+              rp(totalBiaya(l)) +
+              "</span></div>";
+            (l.biaya || [])
+              .slice()
+              .sort(function (a, b) {
+                return (b.tgl || "").localeCompare(a.tgl || "");
+              })
+              .slice(0, 6)
+              .forEach(function (b) {
+                html +=
+                  '<div class="krow" style="padding-left:8px"><span>' +
+                  esc(b.kat) +
+                  " · " +
+                  fmt(parseD(b.tgl)) +
+                  (b.ket
+                    ? ' <span style="color:var(--dim)">(' +
+                      esc(b.ket) +
+                      ")</span>"
+                    : "") +
+                  '</span><span class="v">' +
+                  rp(b.nominal) +
+                  "</span></div>";
+              });
+            if ((l.biaya || []).length > 6) {
+              html +=
+                '<div class="krow" style="padding-left:8px"><span>+' +
+                (l.biaya.length - 6) +
+                ' catatan lain</span><span class="v"></span></div>';
+            }
+
+            if (pr) {
+              html +=
+                '<div class="krow"><span>Panen ' +
+                num(pr.kg) +
+                " kg × " +
+                rp(pr.harga) +
+                '</span><span class="v">' +
+                rp(pendapatan(l)) +
+                "</span></div>";
+              html +=
+                '<div class="tot"><span>Untung / rugi</span><span class="' +
+                (untung(l) >= 0 ? "up" : "down") +
+                '">' +
+                rp(untung(l)) +
+                "</span></div>";
+            } else {
+              html +=
+                '<div class="krow"><span>Panen</span><span class="v" style="color:var(--dim)">belum diisi</span></div>';
+            }
+
+            html +=
+              '<div class="btns">' +
+              '<button class="primary mini" data-act="biaya" data-id="' +
+              l.id +
+              '">+ Biaya</button>' +
+              '<button class="mini" data-act="panen" data-id="' +
+              l.id +
+              '">' +
+              (pr ? "Ubah panen" : "Isi panen") +
+              "</button>" +
+              "</div></div>";
+          });
+
+          var ar = arsip();
+          if (ar.length) {
+            html += '<div class="h2">Riwayat musim</div>';
+            ar.forEach(function (l) {
+              html +=
+                '<div class="card">' +
+                '<div class="row"><div><div class="name">' +
+                esc(l.nama) +
+                "</div>" +
+                '<div class="meta">tanam ' +
+                fmt(parseD(l.tanam)) +
+                (l.panen ? " · panen " + fmt(parseD(l.panen.tgl)) : "") +
+                "</div></div>" +
+                '<div class="hst ' +
+                (untung(l) >= 0 ? "up" : "down") +
+                '">' +
+                rp(untung(l)) +
+                "</div></div>" +
+                '<div class="krow"><span>Biaya ' +
+                rp(totalBiaya(l)) +
+                " · Panen " +
+                (l.panen ? num(l.panen.kg) + " kg" : "—") +
+                "</span>" +
+                '<span class="v"></span></div>' +
+                '<div class="btns"><button class="mini ghost" data-act="buka" data-id="' +
+                l.id +
+                '">Kembalikan ke ladang</button></div>' +
+                "</div>";
+            });
+          }
+
+          appU.innerHTML = html;
+        }
+
+        function renderSetelan() {
+          var s = db.settings;
+          var lok =
+            s.lat === null || s.lat === undefined
+              ? "belum diatur"
+              : s.lat + ", " + s.lon;
+          var html = "";
+
+          html +=
+            '<div class="card"><div class="h2" style="margin-top:0">Lokasi cuaca</div>' +
+            '<div class="krow"><span>Koordinat</span><span class="v">' +
+            esc(lok) +
+            "</span></div>" +
+            '<div class="btns">' +
+            '<button class="primary mini" data-act="gps">Ambil dari GPS</button>' +
+            '<button class="mini" data-act="refreshW">Perbarui cuaca</button>' +
+            "</div>" +
+            '<div class="tip">Cuaca dari Open-Meteo (gratis, tanpa akun). Yang dikirim hanya koordinat.</div>' +
+            '<label style="margin-top:12px">Atau isi manual (lat, lon)</label>' +
+            '<div style="display:flex;gap:8px">' +
+            '<input id="fLat" type="number" step="0.0001" placeholder="-0.9471" value="' +
+            (s.lat !== null && s.lat !== undefined ? s.lat : "") +
+            '">' +
+            '<input id="fLon" type="number" step="0.0001" placeholder="100.4172" value="' +
+            (s.lon !== null && s.lon !== undefined ? s.lon : "") +
+            '">' +
+            "</div>" +
+            '<button class="mini" data-act="saveLatLon" style="margin-top:-4px">Simpan koordinat</button>' +
+            "</div>";
+
+          html +=
+            '<div class="card"><div class="h2" style="margin-top:0">Notifikasi harian</div>' +
+            "<label>Pagi (pengingat + cuaca)</label>" +
+            '<input id="fJamPagi" type="time" value="' +
+            esc(s.jamPagi || "05:30") +
+            '">' +
+            "<label>Malam (ringkasan besok)</label>" +
+            '<input id="fJamMalam" type="time" value="' +
+            esc(s.jamMalam || "20:00") +
+            '">' +
+            '<div class="btns">' +
+            '<button class="primary mini" data-act="saveJam">Simpan jam</button>' +
+            '<button class="mini" data-act="testNotif">Kirim contoh</button>' +
+            "</div>" +
+            '<div class="tip">Notifikasi hanya berisi tugas yang dekat (H±3). Tidak spam.</div>' +
+            "</div>";
+
+          html +=
+            '<div class="card"><div class="h2" style="margin-top:0">Kategori biaya</div><div class="chips">';
+          (s.kategori || []).forEach(function (k) {
+            html +=
+              '<span class="chip">' +
+              esc(k) +
+              ' <span data-act="delKat" data-kat="' +
+              esc(k) +
+              '" style="color:var(--red);cursor:pointer">×</span></span>';
+          });
+          html +=
+            '</div><div style="display:flex;gap:8px">' +
+            '<input id="fKatBaru" placeholder="mis. Sewa traktor" autocomplete="off">' +
+            '<button class="mini" data-act="addKat">Tambah</button></div></div>';
+
+          html +=
+            '<div class="card"><div class="h2" style="margin-top:0">Data</div>' +
+            '<div class="btns">' +
+            '<button class="mini" data-act="backup">Cadangkan</button>' +
+            '<button class="mini" data-act="restore">Pulihkan</button>' +
+            '<button class="mini ghost danger" data-act="reset">Hapus semua</button>' +
+            "</div>" +
+            '<div class="tip">Cadangan berupa file .json — bisa dikirim ke WhatsApp/Drive sendiri.</div>' +
+            "</div>";
+
+          html +=
+            '<div class="card"><div class="h2" style="margin-top:0">Tentang</div>' +
+            '<div class="krow"><span>Versi</span><span class="v">2.0</span></div>' +
+            '<div class="krow"><span>Data</span><span class="v">' +
+            db.lahan.length +
+            " lahan</span></div>" +
+            '<div class="tip">Baladang — asisten ladang. Data disimpan di HP ini.</div></div>';
+
+          appS.innerHTML = html;
+        }
+
+        /* ---------- toast ---------- */
         function toast(msg) {
           if (typeof Android !== "undefined" && Android.toast) {
             Android.toast(msg);
@@ -670,6 +1343,155 @@
           t._h = setTimeout(function () {
             t.classList.remove("on");
           }, 2200);
+        }
+
+        /* ---------- sheet lahan ---------- */
+        var ovLahan = document.getElementById("ovLahan");
+        function openLahan(l) {
+          state.editId = l ? l.id : null;
+          document.getElementById("ovLahanTitle").textContent = l
+            ? "Edit lahan"
+            : "Tambah lahan";
+          document.getElementById("fNama").value = l ? l.nama : "";
+          document.getElementById("fBenih").value = l ? benih(l) : "";
+          document.getElementById("fTanam").value = l ? l.tanam : ymd(today());
+          ovLahan.classList.add("on");
+        }
+        function closeOverlays() {
+          ovLahan.classList.remove("on");
+          document.getElementById("ovBiaya").classList.remove("on");
+          document.getElementById("ovPanen").classList.remove("on");
+        }
+        document.getElementById("fab").onclick = function () {
+          openLahan(null);
+        };
+        document.getElementById("btnLahanCancel").onclick = closeOverlays;
+        document.getElementById("btnBiayaCancel").onclick = closeOverlays;
+        document.getElementById("btnPanenCancel").onclick = closeOverlays;
+        [].forEach.call(document.querySelectorAll(".overlay"), function (o) {
+          o.addEventListener("click", function (e) {
+            if (e.target === o) closeOverlays();
+          });
+        });
+
+        document.getElementById("btnLahanSave").onclick = function () {
+          var nama = document.getElementById("fNama").value.trim();
+          var b = parseFloat(document.getElementById("fBenih").value);
+          var tgl = document.getElementById("fTanam").value;
+          if (!nama) {
+            toast("Nama lahan belum diisi");
+            return;
+          }
+          if (!(b > 0)) {
+            toast("Benih (kg) belum benar");
+            return;
+          }
+          if (!tgl) {
+            toast("Tanggal tanam belum diisi");
+            return;
+          }
+          if (state.editId) {
+            var l = byId(state.editId);
+            if (l) {
+              l.nama = nama;
+              l.benih = b;
+              l.tanam = tgl;
+            }
+          } else {
+            db.lahan.push({
+              id: "l" + Date.now(),
+              nama: nama,
+              benih: b,
+              tanam: tgl,
+              done: {},
+              biaya: [],
+              panen: null,
+              arsip: false,
+            });
+          }
+          save();
+          closeOverlays();
+          toast("Tersimpan");
+        };
+
+        /* ---------- sheet biaya ---------- */
+        function openBiaya(l) {
+          state.biayaLahan = l.id;
+          var sel = document.getElementById("fKat");
+          sel.innerHTML = (db.settings.kategori || KAT_DEFAULT)
+            .map(function (k) {
+              return "<option>" + esc(k) + "</option>";
+            })
+            .join("");
+          document.getElementById("fNominal").value = "";
+          document.getElementById("fKet").value = "";
+          document.getElementById("fTglBiaya").value = ymd(today());
+          document.getElementById("ovBiaya").classList.add("on");
+        }
+        document.getElementById("btnBiayaSave").onclick = function () {
+          var l = byId(state.biayaLahan);
+          if (!l) return;
+          var nominal = parseFloat(document.getElementById("fNominal").value);
+          if (!(nominal > 0)) {
+            toast("Nominal belum diisi");
+            return;
+          }
+          l.biaya = l.biaya || [];
+          l.biaya.push({
+            id: "b" + Date.now(),
+            kat: document.getElementById("fKat").value,
+            nominal: nominal,
+            tgl: document.getElementById("fTglBiaya").value || ymd(today()),
+            ket: document.getElementById("fKet").value.trim(),
+          });
+          save();
+          closeOverlays();
+          toast("Biaya tercatat");
+        };
+
+        /* ---------- sheet panen ---------- */
+        function openPanen(l) {
+          state.panenLahan = l.id;
+          document.getElementById("fKg").value = l.panen ? l.panen.kg : "";
+          document.getElementById("fHarga").value = l.panen
+            ? l.panen.harga
+            : "";
+          document.getElementById("fTglPanen").value = l.panen
+            ? l.panen.tgl
+            : ymd(today());
+          document.getElementById("ovPanen").classList.add("on");
+        }
+        document.getElementById("btnPanenSave").onclick = function () {
+          var l = byId(state.panenLahan);
+          if (!l) return;
+          var kg = parseFloat(document.getElementById("fKg").value);
+          var harga = parseFloat(document.getElementById("fHarga").value);
+          if (!(kg > 0)) {
+            toast("Hasil (kg) belum diisi");
+            return;
+          }
+          if (!(harga > 0)) {
+            toast("Harga jual belum diisi");
+            return;
+          }
+          l.panen = {
+            kg: kg,
+            harga: harga,
+            tgl: document.getElementById("fTglPanen").value || ymd(today()),
+          };
+          save();
+          closeOverlays();
+          toast("Panen tercatat");
+        };
+
+        /* ---------- aksi ---------- */
+        function toggle(id, k) {
+          var l = byId(id);
+          if (!l) return;
+          l.done = l.done || {};
+          if (l.done[k]) delete l.done[k];
+          else l.done[k] = 1;
+          save();
         }
 
         function shareLahan(l) {
@@ -691,7 +1513,15 @@
             num(phonskaTotal(l)) +
             ")\n";
           if (nt) s += "Berikutnya: " + nt.label + " (" + fmt(nt.due) + ")\n";
-          s += "\nJadwal:\n";
+          s += "Biaya: " + rp(totalBiaya(l));
+          if (l.panen)
+            s +=
+              " | Panen: " +
+              num(l.panen.kg) +
+              " kg (" +
+              rp(pendapatan(l)) +
+              ")";
+          s += "\n\nJadwal:\n";
           arr.forEach(function (t) {
             s +=
               (t.done ? "[x] " : "[ ] ") +
@@ -706,20 +1536,6 @@
           if (typeof Android !== "undefined" && Android.shareText) {
             Android.shareText(s);
           } else {
-            copyFallback(s);
-          }
-        }
-        function copyFallback(s) {
-          if (navigator.clipboard && navigator.clipboard.writeText) {
-            navigator.clipboard.writeText(s).then(
-              function () {
-                toast("Disalin");
-              },
-              function () {
-                toast("Tidak bisa menyalin");
-              },
-            );
-          } else {
             toast("Fitur bagikan hanya di aplikasi");
           }
         }
@@ -731,7 +1547,7 @@
           arr.forEach(function (x) {
             if (x.done) return;
             var d = x.due < t ? t : x.due;
-            var s = status(x);
+            var s = statusOf(x);
             ev.push({
               date: ymd(d),
               title: "Baladang: " + x.label,
@@ -743,104 +1559,167 @@
             toast("Semua tugas sudah selesai");
             return;
           }
-          var json = JSON.stringify(ev);
           if (typeof Android !== "undefined" && Android.addToCalendar) {
-            Android.addToCalendar(json);
+            Android.addToCalendar(JSON.stringify(ev));
           } else {
             toast("Fitur kalender hanya di aplikasi");
           }
         }
 
-        /* ---------- sheet tambah/edit ---------- */
-        var ov = document.getElementById("ov"),
-          editId = null;
-        function openSheet(l) {
-          editId = l ? l.id : null;
-          document.getElementById("ovTitle").textContent = l
-            ? "Edit lahan"
-            : "Tambah lahan";
-          document.getElementById("fNama").value = l ? l.nama : "";
-          document.getElementById("fBenih").value = l ? benih(l) : "";
-          document.getElementById("fTanam").value = l ? l.tanam : ymd(today());
-          ov.classList.add("on");
-        }
-        function closeSheet() {
-          ov.classList.remove("on");
-        }
-        document.getElementById("fab").onclick = function () {
-          openSheet(null);
-        };
-        document.getElementById("ovCancel").onclick = closeSheet;
-        ov.addEventListener("click", function (e) {
-          if (e.target === ov) closeSheet();
-        });
-
-        document.getElementById("ovSave").onclick = function () {
-          var nama = document.getElementById("fNama").value.trim();
-          var b = parseFloat(document.getElementById("fBenih").value);
-          var tgl = document.getElementById("fTanam").value;
-          if (!nama) {
-            toast("Nama lahan belum diisi");
-            return;
-          }
-          if (!(b > 0)) {
-            toast("Benih (kg) belum benar");
-            return;
-          }
-          if (!tgl) {
-            toast("Tanggal tanam belum diisi");
-            return;
-          }
-          if (editId) {
-            var l = byId(editId);
-            l.nama = nama;
-            l.benih = b;
-            l.tanam = tgl;
-          } else {
-            db.lahan.push({
-              id: "l" + Date.now(),
-              nama: nama,
-              benih: b,
-              tanam: tgl,
-              done: {},
-            });
-          }
-          save();
-          closeSheet();
-          render();
-          toast("Tersimpan");
-        };
-
-        /* ---------- event delegasi ---------- */
         document.addEventListener("click", function (e) {
+          var tabBtn = e.target.closest ? e.target.closest("[data-tab]") : null;
+          if (tabBtn) {
+            state.tab = tabBtn.getAttribute("data-tab");
+            if (state.tab === "ladang") refreshWeather(true);
+            render();
+            window.scrollTo(0, 0);
+            return;
+          }
+
+          var wc = e.target.closest ? e.target.closest("#wchip") : null;
+          if (wc) {
+            refreshWeather(false);
+            return;
+          }
+
           var task = e.target.closest ? e.target.closest(".task") : null;
           if (task && !e.target.closest("[data-act]")) {
-            toggle(task.dataset.id, task.dataset.k);
+            toggle(task.getAttribute("data-id"), task.getAttribute("data-k"));
             return;
           }
+
           var btn = e.target.closest ? e.target.closest("[data-act]") : null;
           if (!btn) return;
-          var l = byId(btn.dataset.id);
-          if (!l) return;
-          var act = btn.dataset.act;
-          if (act === "cal") calLahan(l);
-          else if (act === "share") shareLahan(l);
-          else if (act === "edit") openSheet(l);
-          else if (act === "del") {
+          var act = btn.getAttribute("data-act");
+          var id = btn.getAttribute("data-id");
+          var l = id ? byId(id) : null;
+
+          if (act === "cal" && l) calLahan(l);
+          else if (act === "share" && l) shareLahan(l);
+          else if (act === "edit" && l) openLahan(l);
+          else if (act === "biaya" && l) openBiaya(l);
+          else if (act === "panen" && l) openPanen(l);
+          else if (act === "arsip" && l) {
+            if (confirm("Arsipkan " + l.nama + "? Pindah ke riwayat musim.")) {
+              l.arsip = true;
+              save();
+              toast("Diarsipkan");
+            }
+          } else if (act === "buka" && l) {
+            l.arsip = false;
+            save();
+            toast("Kembali ke ladang");
+          } else if (act === "del" && l) {
             if (
-              confirm("Hapus " + l.nama + "? Catatan jadwalnya ikut hilang.")
+              confirm(
+                "Hapus " + l.nama + "? Catatan jadwal & biayanya ikut hilang.",
+              )
             ) {
               db.lahan = db.lahan.filter(function (x) {
                 return x.id !== l.id;
               });
               save();
-              render();
               toast("Dihapus");
+            }
+          } else if (act === "gps") {
+            if (typeof Android !== "undefined" && Android.requestLocation) {
+              toast("Mencari lokasi...");
+              Android.requestLocation();
+            } else toast("GPS hanya di aplikasi");
+          } else if (act === "refreshW") {
+            refreshWeather(false);
+          } else if (act === "saveLatLon") {
+            var la = parseFloat(document.getElementById("fLat").value);
+            var lo = parseFloat(document.getElementById("fLon").value);
+            if (isNaN(la) || isNaN(lo)) {
+              toast("Isi lat dan lon");
+              return;
+            }
+            db.settings.lat = la;
+            db.settings.lon = lo;
+            save();
+            toast("Koordinat tersimpan");
+            refreshWeather();
+          } else if (act === "saveJam") {
+            db.settings.jamPagi =
+              document.getElementById("fJamPagi").value || "05:30";
+            db.settings.jamMalam =
+              document.getElementById("fJamMalam").value || "20:00";
+            save();
+            toast("Jam notifikasi disimpan");
+          } else if (act === "testNotif") {
+            if (typeof Android !== "undefined" && Android.testNotify) {
+              Android.testNotify("pagi");
+            } else toast("Hanya di aplikasi");
+          } else if (act === "addKat") {
+            var k = document.getElementById("fKatBaru").value.trim();
+            if (!k) return;
+            db.settings.kategori = db.settings.kategori || KAT_DEFAULT.slice();
+            if (db.settings.kategori.indexOf(k) < 0)
+              db.settings.kategori.push(k);
+            save();
+            toast("Kategori ditambah");
+          } else if (act === "delKat") {
+            var kk = btn.getAttribute("data-kat");
+            db.settings.kategori = (db.settings.kategori || []).filter(
+              function (x) {
+                return x !== kk;
+              },
+            );
+            save();
+            toast("Kategori dihapus");
+          } else if (act === "backup") {
+            var json = JSON.stringify(db);
+            if (typeof Android !== "undefined" && Android.saveBackup) {
+              Android.saveBackup(json);
+            } else toast("Hanya di aplikasi");
+          } else if (act === "restore") {
+            if (typeof Android !== "undefined" && Android.openBackup) {
+              Android.openBackup();
+            } else toast("Hanya di aplikasi");
+          } else if (act === "reset") {
+            if (
+              confirm(
+                "Hapus SEMUA data lahan, biaya, dan riwayat? Tidak bisa dibatalkan.",
+              )
+            ) {
+              db = blank();
+              save();
+              toast("Data dikosongkan");
             }
           }
         });
 
+        window.__onImport = function (text) {
+          try {
+            var o = JSON.parse(text);
+            if (!o || !o.lahan) throw new Error("bukan cadangan Baladang");
+            if (
+              !confirm(
+                "Pulihkan " +
+                  o.lahan.length +
+                  " lahan dari cadangan? Data sekarang akan diganti.",
+              )
+            )
+              return;
+            db = migrate(o);
+            save();
+            toast("Cadangan dipulihkan");
+          } catch (err) {
+            toast("File cadangan tidak dikenali");
+          }
+        };
+
+        /* ---------- start ---------- */
+        syncNative();
         render();
+        if (db.settings.lat !== null && db.settings.lat !== undefined) {
+          var wAge =
+            state.weather && state.weather.fetched
+              ? daysAgo(state.weather.fetched)
+              : 99;
+          if (wAge > 0.25) refreshWeather(true);
+        }
       })();
     </script>
   </body>
