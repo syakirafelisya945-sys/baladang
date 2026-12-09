@@ -1,0 +1,847 @@
+<!doctype html>
+<html lang="id">
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      name="viewport"
+      content="width=device-width, initial-scale=1, viewport-fit=cover"
+    />
+    <meta name="theme-color" content="#0b1a10" />
+    <title>Baladang</title>
+    <style>
+      :root {
+        --bg: #0b1a10;
+        --card: #152a1c;
+        --card2: #1b3423;
+        --line: #284734;
+        --txt: #e8f3ea;
+        --dim: #9db8a4;
+        --lime: #a3e635;
+        --amber: #fbbf24;
+        --red: #f87171;
+        --blue: #7dd3fc;
+      }
+      * {
+        box-sizing: border-box;
+        -webkit-tap-highlight-color: transparent;
+      }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--txt);
+        font-family:
+          system-ui,
+          -apple-system,
+          "Segoe UI",
+          Roboto,
+          sans-serif;
+        padding: 14px 13px calc(96px + env(safe-area-inset-bottom));
+        -webkit-text-size-adjust: 100%;
+      }
+      header {
+        display: flex;
+        align-items: baseline;
+        gap: 8px;
+        margin: 2px 0 14px;
+      }
+      h1 {
+        font-size: 23px;
+        margin: 0;
+        letter-spacing: 0.3px;
+      }
+      .sub {
+        color: var(--dim);
+        font-size: 11.5px;
+      }
+      .card {
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 16px;
+        padding: 14px;
+        margin-bottom: 12px;
+      }
+      .row {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 10px;
+      }
+      .name {
+        font-size: 17px;
+        font-weight: 650;
+      }
+      .meta {
+        color: var(--dim);
+        font-size: 12px;
+        margin-top: 2px;
+      }
+      .hst {
+        font-size: 12px;
+        color: var(--lime);
+        font-weight: 600;
+        white-space: nowrap;
+      }
+      .bar {
+        height: 6px;
+        background: #0e2117;
+        border-radius: 6px;
+        overflow: hidden;
+        margin: 11px 0 10px;
+      }
+      .bar > i {
+        display: block;
+        height: 100%;
+        background: linear-gradient(90deg, #65a30d, #a3e635);
+        border-radius: 6px;
+        transition: width 0.3s;
+      }
+      .next {
+        background: var(--card2);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 9px 11px;
+        font-size: 13px;
+        margin-bottom: 10px;
+      }
+      .next b {
+        color: var(--lime);
+      }
+      .task {
+        display: flex;
+        gap: 10px;
+        align-items: flex-start;
+        padding: 9px 0;
+        border-top: 1px solid #1f3a29;
+      }
+      .task:first-of-type {
+        border-top: 0;
+      }
+      .box {
+        width: 22px;
+        height: 22px;
+        min-width: 22px;
+        border: 2px solid #3c6149;
+        border-radius: 7px;
+        margin-top: 1px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 14px;
+        cursor: pointer;
+      }
+      .task.done .box {
+        background: var(--lime);
+        border-color: var(--lime);
+        color: #0b1a10;
+      }
+      .task.done .t {
+        text-decoration: line-through;
+        color: #6d8a76;
+      }
+      .t {
+        font-size: 13.5px;
+        line-height: 1.35;
+      }
+      .d {
+        font-size: 11.5px;
+        color: var(--dim);
+        margin-top: 2px;
+      }
+      .badge {
+        font-size: 10.5px;
+        padding: 2px 6px;
+        border-radius: 6px;
+        margin-left: 6px;
+        font-weight: 600;
+        vertical-align: 1px;
+      }
+      .b-late {
+        background: #3f1d1d;
+        color: var(--red);
+      }
+      .b-today {
+        background: #3f3512;
+        color: var(--amber);
+      }
+      .b-soon {
+        background: #1c3326;
+        color: var(--lime);
+      }
+      .pupuk {
+        font-size: 12px;
+        color: var(--dim);
+        background: #0e2117;
+        border-radius: 10px;
+        padding: 9px 11px;
+        margin-top: 10px;
+        line-height: 1.5;
+      }
+      .pupuk b {
+        color: var(--txt);
+      }
+      .btns {
+        display: flex;
+        gap: 8px;
+        margin-top: 12px;
+        flex-wrap: wrap;
+      }
+      button {
+        font-family: inherit;
+        font-size: 13px;
+        font-weight: 600;
+        border-radius: 11px;
+        padding: 10px 13px;
+        border: 1px solid var(--line);
+        background: var(--card2);
+        color: var(--txt);
+        cursor: pointer;
+      }
+      button:active {
+        transform: scale(0.97);
+      }
+      button.primary {
+        background: var(--lime);
+        color: #0b1a10;
+        border-color: var(--lime);
+      }
+      button.ghost {
+        background: transparent;
+      }
+      button.danger {
+        color: var(--red);
+        border-color: #3f2525;
+      }
+      .fab {
+        position: fixed;
+        left: 50%;
+        transform: translateX(-50%);
+        bottom: calc(18px + env(safe-area-inset-bottom));
+        background: var(--lime);
+        color: #0b1a10;
+        border: 0;
+        border-radius: 999px;
+        padding: 14px 26px;
+        font-size: 15px;
+        font-weight: 700;
+        box-shadow: 0 10px 26px rgba(163, 230, 53, 0.28);
+        z-index: 5;
+      }
+      .empty {
+        text-align: center;
+        padding: 46px 18px;
+        color: var(--dim);
+        font-size: 13.5px;
+        line-height: 1.7;
+      }
+      .empty .big {
+        font-size: 34px;
+        margin-bottom: 10px;
+      }
+      .overlay {
+        position: fixed;
+        inset: 0;
+        background: rgba(0, 0, 0, 0.66);
+        display: none;
+        align-items: flex-end;
+        z-index: 20;
+      }
+      .overlay.on {
+        display: flex;
+      }
+      .sheet {
+        background: var(--card);
+        width: 100%;
+        border-radius: 20px 20px 0 0;
+        padding: 20px 16px calc(20px + env(safe-area-inset-bottom));
+        border-top: 1px solid var(--line);
+      }
+      .sheet h2 {
+        margin: 0 0 14px;
+        font-size: 17px;
+      }
+      label {
+        display: block;
+        font-size: 12px;
+        color: var(--dim);
+        margin: 0 0 5px;
+      }
+      input {
+        width: 100%;
+        background: #0e2117;
+        border: 1px solid var(--line);
+        border-radius: 11px;
+        color: var(--txt);
+        padding: 12px;
+        font-size: 15px;
+        font-family: inherit;
+        margin-bottom: 12px;
+      }
+      input[type="date"] {
+        color-scheme: dark;
+      }
+      .tip {
+        font-size: 11.5px;
+        color: var(--dim);
+        line-height: 1.6;
+        margin-top: 2px;
+      }
+      .toast {
+        position: fixed;
+        left: 50%;
+        bottom: 96px;
+        transform: translateX(-50%) translateY(10px);
+        background: #20362a;
+        color: var(--txt);
+        border: 1px solid var(--line);
+        border-radius: 12px;
+        padding: 11px 16px;
+        font-size: 13px;
+        opacity: 0;
+        transition: 0.22s;
+        z-index: 30;
+        max-width: 86%;
+        text-align: center;
+      }
+      .toast.on {
+        opacity: 1;
+        transform: translateX(-50%) translateY(0);
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <h1>Baladang</h1>
+      <span class="sub">asisten ladang</span>
+    </header>
+
+    <div id="app"></div>
+
+    <button class="fab" id="fab">+ Tambah lahan</button>
+
+    <div class="overlay" id="ov">
+      <div class="sheet">
+        <h2 id="ovTitle">Tambah lahan</h2>
+        <label>Nama lahan</label>
+        <input id="fNama" placeholder="Lahan 1" autocomplete="off" />
+        <label>Benih (kg)</label>
+        <input
+          id="fBenih"
+          type="number"
+          inputmode="decimal"
+          min="0"
+          step="0.5"
+          placeholder="5"
+        />
+        <label>Tanggal tanam</label>
+        <input id="fTanam" type="date" />
+        <div class="tip">
+          Pupuk dihitung 1 karung per kg benih, Urea : Phonska = 1 : 2.
+        </div>
+        <div class="btns" style="margin-top: 16px">
+          <button class="primary" id="ovSave" style="flex: 1">Simpan</button>
+          <button class="ghost" id="ovCancel">Batal</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="toast" id="toast"></div>
+
+    <script>
+      (function () {
+        "use strict";
+
+        var LS = "baladang.v1";
+        var MON = [
+          "Jan",
+          "Feb",
+          "Mar",
+          "Apr",
+          "Mei",
+          "Jun",
+          "Jul",
+          "Agu",
+          "Sep",
+          "Okt",
+          "Nov",
+          "Des",
+        ];
+
+        var TASKS = [
+          { hst: 0, k: "tanam", core: true, label: "Tugal / tanam" },
+          { hst: 7, k: "sulam", core: false, label: "Cek tumbuh + penyulaman" },
+          {
+            hst: 11,
+            k: "pupuk1",
+            core: true,
+            label: "Pupuk 1 — semua Phonska + 1/3 Urea",
+          },
+          { hst: 18, k: "siang", core: false, label: "Penyiangan / kored" },
+          {
+            hst: 29,
+            k: "pupuk2",
+            core: true,
+            label: "Pupuk 2 — sisa Urea + pembumbunan",
+          },
+          {
+            hst: 38,
+            k: "hama1",
+            core: true,
+            label: "Semprot hama 1 (ulat / penggerek)",
+          },
+          {
+            hst: 48,
+            k: "hama2",
+            core: false,
+            label: "Semprot hama 2 (bila perlu)",
+          },
+          { hst: 62, k: "cek1", core: false, label: "Cek penggerek tongkol" },
+          {
+            hst: 78,
+            k: "cek2",
+            core: false,
+            label: "Cek akhir + persiapan panen",
+          },
+          { hst: 105, k: "panen", core: true, label: "Panen" },
+        ];
+
+        /* ---------- util waktu ---------- */
+        function parseD(s) {
+          var p = String(s).split("-");
+          return new Date(+p[0], +p[1] - 1, +p[2]);
+        }
+        function sod(d) {
+          return new Date(d.getFullYear(), d.getMonth(), d.getDate());
+        }
+        function today() {
+          return sod(new Date());
+        }
+        function addDays(d, n) {
+          var x = new Date(d.getFullYear(), d.getMonth(), d.getDate());
+          x.setDate(x.getDate() + n);
+          return x;
+        }
+        function diffDays(a, b) {
+          return Math.round((sod(b) - sod(a)) / 86400000);
+        }
+        function ymd(d) {
+          return (
+            d.getFullYear() +
+            "-" +
+            String(d.getMonth() + 1).padStart(2, "0") +
+            "-" +
+            String(d.getDate()).padStart(2, "0")
+          );
+        }
+        function fmt(d) {
+          return d.getDate() + " " + MON[d.getMonth()] + " " + d.getFullYear();
+        }
+        function fmtShort(d) {
+          return d.getDate() + " " + MON[d.getMonth()];
+        }
+
+        /* ---------- data ---------- */
+        function load() {
+          try {
+            var r = localStorage.getItem(LS);
+            if (r) {
+              var o = JSON.parse(r);
+              if (o && o.lahan && o.lahan.length >= 0) return o;
+            }
+          } catch (e) {}
+          return { lahan: [] };
+        }
+        function save() {
+          try {
+            localStorage.setItem(LS, JSON.stringify(db));
+          } catch (e) {}
+        }
+        var db = load();
+
+        /* ---------- perhitungan ---------- */
+        function benih(l) {
+          return Number(l.benih) || 0;
+        }
+        function karung(l) {
+          return benih(l);
+        }
+        function ureaTotal(l) {
+          return karung(l) / 3;
+        }
+        function phonskaTotal(l) {
+          return (karung(l) * 2) / 3;
+        }
+        function num(x) {
+          return (Math.round(x * 10) / 10).toString().replace(".", ",");
+        }
+
+        function tasksOf(l) {
+          var t0 = parseD(l.tanam);
+          return TASKS.map(function (t) {
+            var due = addDays(t0, t.hst);
+            return {
+              k: t.k,
+              label: t.label,
+              core: t.core,
+              hst: t.hst,
+              due: due,
+              done: !!(l.done && l.done[t.k]),
+            };
+          });
+        }
+        function nextTask(l) {
+          var arr = tasksOf(l);
+          for (var i = 0; i < arr.length; i++) {
+            if (!arr[i].done) return arr[i];
+          }
+          return null;
+        }
+        function status(t) {
+          var d = diffDays(today(), t.due);
+          if (t.done) return { cls: "", txt: "" };
+          if (d < 0)
+            return { cls: "b-late", txt: "telat " + -d + " hr", lvl: 2 };
+          if (d === 0) return { cls: "b-today", txt: "hari ini", lvl: 1 };
+          if (d <= 3) return { cls: "b-soon", txt: d + " hr lagi", lvl: 0 };
+          return { cls: "", txt: "", lvl: -1 };
+        }
+        function progress(l) {
+          var arr = tasksOf(l),
+            n = 0;
+          for (var i = 0; i < arr.length; i++) {
+            if (arr[i].done) n++;
+          }
+          return Math.round((n * 100) / arr.length);
+        }
+        function sorted() {
+          return db.lahan.slice().sort(function (a, b) {
+            return parseD(a.tanam) - parseD(b.tanam);
+          });
+        }
+
+        /* ---------- render ---------- */
+        var app = document.getElementById("app");
+
+        function esc(s) {
+          return String(s).replace(/[&<>"']/g, function (c) {
+            return {
+              "&": "&amp;",
+              "<": "&lt;",
+              ">": "&gt;",
+              '"': "&quot;",
+              "'": "&#39;",
+            }[c];
+          });
+        }
+
+        function render() {
+          var list = sorted();
+          if (!list.length) {
+            app.innerHTML =
+              '<div class="empty"><div class="big">&#127806;</div>' +
+              "Belum ada lahan.<br>Tekan <b>+ Tambah lahan</b> untuk mulai mencatat jadwal jagung.</div>";
+            return;
+          }
+          var html = "";
+          list.forEach(function (l) {
+            var arr = tasksOf(l),
+              nt = nextTask(l),
+              pr = progress(l);
+            var hstNow = diffDays(parseD(l.tanam), today());
+            var hstTxt = hstNow < 0 ? "H" + hstNow : "H-" + hstNow;
+
+            html += '<div class="card" data-id="' + l.id + '">';
+            html +=
+              '<div class="row"><div><div class="name">' +
+              esc(l.nama) +
+              "</div>" +
+              '<div class="meta">' +
+              num(benih(l)) +
+              " kg benih &middot; tanam " +
+              fmt(parseD(l.tanam)) +
+              "</div></div>" +
+              '<div class="hst">' +
+              hstTxt +
+              "</div></div>";
+            html += '<div class="bar"><i style="width:' + pr + '%"></i></div>';
+
+            if (nt) {
+              var st = status(nt);
+              html +=
+                '<div class="next">Berikutnya: <b>' +
+                esc(nt.label) +
+                "</b> &middot; " +
+                fmt(nt.due) +
+                (st.txt
+                  ? ' <span class="badge ' + st.cls + '">' + st.txt + "</span>"
+                  : "") +
+                "</div>";
+            } else {
+              html +=
+                '<div class="next">Semua tugas selesai. Siap panen berikutnya. &#127881;</div>';
+            }
+
+            html +=
+              '<div class="pupuk">Pupuk total <b>' +
+              num(karung(l)) +
+              " karung</b> &mdash; Urea <b>" +
+              num(ureaTotal(l)) +
+              "</b>, Phonska <b>" +
+              num(phonskaTotal(l)) +
+              "</b><br>" +
+              "Pupuk 1 (H-11): Phonska " +
+              num(phonskaTotal(l)) +
+              " + Urea " +
+              num(ureaTotal(l) / 3) +
+              " &middot; " +
+              "Pupuk 2 (H-29): Urea " +
+              num((ureaTotal(l) * 2) / 3) +
+              "</div>";
+
+            arr.forEach(function (t) {
+              var s = status(t);
+              html +=
+                '<div class="task' +
+                (t.done ? " done" : "") +
+                '" data-id="' +
+                l.id +
+                '" data-k="' +
+                t.k +
+                '">' +
+                '<div class="box">' +
+                (t.done ? "&#10003;" : "") +
+                "</div>" +
+                '<div><div class="t">' +
+                esc(t.label) +
+                (s.txt
+                  ? ' <span class="badge ' + s.cls + '">' + s.txt + "</span>"
+                  : "") +
+                '</div><div class="d">H-' +
+                t.hst +
+                " &middot; " +
+                fmt(t.due) +
+                "</div></div></div>";
+            });
+
+            html +=
+              '<div class="btns">' +
+              '<button class="primary" data-act="cal" data-id="' +
+              l.id +
+              '">Simpan ke kalender</button>' +
+              '<button data-act="share" data-id="' +
+              l.id +
+              '">Bagikan</button>' +
+              '<button class="ghost" data-act="edit" data-id="' +
+              l.id +
+              '">Edit</button>' +
+              '<button class="ghost danger" data-act="del" data-id="' +
+              l.id +
+              '">Hapus</button>' +
+              "</div>";
+            html += "</div>";
+          });
+          app.innerHTML = html;
+        }
+
+        /* ---------- aksi ---------- */
+        function byId(id) {
+          for (var i = 0; i < db.lahan.length; i++) {
+            if (db.lahan[i].id === id) return db.lahan[i];
+          }
+          return null;
+        }
+        function toggle(id, k) {
+          var l = byId(id);
+          if (!l) return;
+          l.done = l.done || {};
+          if (l.done[k]) delete l.done[k];
+          else l.done[k] = 1;
+          save();
+          render();
+        }
+        function toast(msg) {
+          if (typeof Android !== "undefined" && Android.toast) {
+            Android.toast(msg);
+            return;
+          }
+          var t = document.getElementById("toast");
+          t.textContent = msg;
+          t.classList.add("on");
+          clearTimeout(t._h);
+          t._h = setTimeout(function () {
+            t.classList.remove("on");
+          }, 2200);
+        }
+
+        function shareLahan(l) {
+          var arr = tasksOf(l),
+            nt = nextTask(l);
+          var s = "Baladang - " + l.nama + "\n";
+          s +=
+            "Benih: " +
+            num(benih(l)) +
+            " kg | Tanam: " +
+            fmt(parseD(l.tanam)) +
+            "\n";
+          s +=
+            "Pupuk: " +
+            num(karung(l)) +
+            " karung (Urea " +
+            num(ureaTotal(l)) +
+            ", Phonska " +
+            num(phonskaTotal(l)) +
+            ")\n";
+          if (nt) s += "Berikutnya: " + nt.label + " (" + fmt(nt.due) + ")\n";
+          s += "\nJadwal:\n";
+          arr.forEach(function (t) {
+            s +=
+              (t.done ? "[x] " : "[ ] ") +
+              "H-" +
+              t.hst +
+              " " +
+              t.label +
+              " - " +
+              fmt(t.due) +
+              "\n";
+          });
+          if (typeof Android !== "undefined" && Android.shareText) {
+            Android.shareText(s);
+          } else {
+            copyFallback(s);
+          }
+        }
+        function copyFallback(s) {
+          if (navigator.clipboard && navigator.clipboard.writeText) {
+            navigator.clipboard.writeText(s).then(
+              function () {
+                toast("Disalin");
+              },
+              function () {
+                toast("Tidak bisa menyalin");
+              },
+            );
+          } else {
+            toast("Fitur bagikan hanya di aplikasi");
+          }
+        }
+
+        function calLahan(l) {
+          var arr = tasksOf(l),
+            t = today(),
+            ev = [];
+          arr.forEach(function (x) {
+            if (x.done) return;
+            var d = x.due < t ? t : x.due;
+            var s = status(x);
+            ev.push({
+              date: ymd(d),
+              title: "Baladang: " + x.label,
+              desc:
+                l.nama + " - H-" + x.hst + (s.txt ? " (" + s.txt + ")" : ""),
+            });
+          });
+          if (!ev.length) {
+            toast("Semua tugas sudah selesai");
+            return;
+          }
+          var json = JSON.stringify(ev);
+          if (typeof Android !== "undefined" && Android.addToCalendar) {
+            Android.addToCalendar(json);
+          } else {
+            toast("Fitur kalender hanya di aplikasi");
+          }
+        }
+
+        /* ---------- sheet tambah/edit ---------- */
+        var ov = document.getElementById("ov"),
+          editId = null;
+        function openSheet(l) {
+          editId = l ? l.id : null;
+          document.getElementById("ovTitle").textContent = l
+            ? "Edit lahan"
+            : "Tambah lahan";
+          document.getElementById("fNama").value = l ? l.nama : "";
+          document.getElementById("fBenih").value = l ? benih(l) : "";
+          document.getElementById("fTanam").value = l ? l.tanam : ymd(today());
+          ov.classList.add("on");
+        }
+        function closeSheet() {
+          ov.classList.remove("on");
+        }
+        document.getElementById("fab").onclick = function () {
+          openSheet(null);
+        };
+        document.getElementById("ovCancel").onclick = closeSheet;
+        ov.addEventListener("click", function (e) {
+          if (e.target === ov) closeSheet();
+        });
+
+        document.getElementById("ovSave").onclick = function () {
+          var nama = document.getElementById("fNama").value.trim();
+          var b = parseFloat(document.getElementById("fBenih").value);
+          var tgl = document.getElementById("fTanam").value;
+          if (!nama) {
+            toast("Nama lahan belum diisi");
+            return;
+          }
+          if (!(b > 0)) {
+            toast("Benih (kg) belum benar");
+            return;
+          }
+          if (!tgl) {
+            toast("Tanggal tanam belum diisi");
+            return;
+          }
+          if (editId) {
+            var l = byId(editId);
+            l.nama = nama;
+            l.benih = b;
+            l.tanam = tgl;
+          } else {
+            db.lahan.push({
+              id: "l" + Date.now(),
+              nama: nama,
+              benih: b,
+              tanam: tgl,
+              done: {},
+            });
+          }
+          save();
+          closeSheet();
+          render();
+          toast("Tersimpan");
+        };
+
+        /* ---------- event delegasi ---------- */
+        document.addEventListener("click", function (e) {
+          var task = e.target.closest ? e.target.closest(".task") : null;
+          if (task && !e.target.closest("[data-act]")) {
+            toggle(task.dataset.id, task.dataset.k);
+            return;
+          }
+          var btn = e.target.closest ? e.target.closest("[data-act]") : null;
+          if (!btn) return;
+          var l = byId(btn.dataset.id);
+          if (!l) return;
+          var act = btn.dataset.act;
+          if (act === "cal") calLahan(l);
+          else if (act === "share") shareLahan(l);
+          else if (act === "edit") openSheet(l);
+          else if (act === "del") {
+            if (
+              confirm("Hapus " + l.nama + "? Catatan jadwalnya ikut hilang.")
+            ) {
+              db.lahan = db.lahan.filter(function (x) {
+                return x.id !== l.id;
+              });
+              save();
+              render();
+              toast("Dihapus");
+            }
+          }
+        });
+
+        render();
+      })();
+    </script>
+  </body>
+</html>
