@@ -17,12 +17,29 @@ jobs:
           distribution: temurin
           java-version: "17"
 
+      - name: Siapkan keystore
+        env:
+          KS_B64: ${{ secrets.BALADANG_KEYSTORE_B64 }}
+        run: |
+          mkdir -p "$RUNNER_TEMP/ks"
+          if [ -n "$KS_B64" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/ks/baladang.jks"
+            echo "keystore siap: $(stat -c %s "$RUNNER_TEMP/ks/baladang.jks") bytes"
+          else
+            echo "secret keystore tidak ada, pakai debug key"
+          fi
+
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.7"
 
       - name: Build debug APK
+        env:
+          BALADANG_KEYSTORE: ${{ runner.temp }}/ks/baladang.jks
+          BALADANG_STORE_PASS: ${{ secrets.BALADANG_STORE_PASS }}
+          BALADANG_KEY_ALIAS: ${{ secrets.BALADANG_KEY_ALIAS }}
+          BALADANG_KEY_PASS: ${{ secrets.BALADANG_KEY_PASS }}
         run: gradle :app:assembleDebug --no-daemon --stacktrace
 
       - name: Upload APK
