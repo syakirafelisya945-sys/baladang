@@ -158,6 +158,7 @@ public class MainActivity extends Activity {
             @Override
             public void run() {
                 int n = 0;
+                int skip = 0;
                 try {
                     long calId = primaryCalendarId();
                     if (calId <= 0) {
@@ -173,6 +174,11 @@ public class MainActivity extends Activity {
 
                         long start = millisAt(date, 6, 0);
                         if (start <= 0) continue;
+
+                        if (exists(calId, title, start)) {
+                            skip++;
+                            continue;
+                        }
 
                         ContentValues v = new ContentValues();
                         v.put(CalendarContract.Events.CALENDAR_ID, calId);
@@ -205,16 +211,42 @@ public class MainActivity extends Activity {
                     return;
                 }
                 final int total = n;
+                final int dup = skip;
                 runOnUiThread(new Runnable() {
                     @Override
                     public void run() {
-                        Toast.makeText(MainActivity.this,
-                                total + " jadwal masuk kalender (alarm 06.00)",
-                                Toast.LENGTH_LONG).show();
+                        String msg;
+                        if (total == 0 && dup > 0) {
+                            msg = "Semua jadwal sudah ada di kalender";
+                        } else if (dup > 0) {
+                            msg = total + " jadwal masuk kalender, " + dup + " sudah ada";
+                        } else {
+                            msg = total + " jadwal masuk kalender (alarm 06.00)";
+                        }
+                        Toast.makeText(MainActivity.this, msg, Toast.LENGTH_LONG).show();
                     }
                 });
             }
         }).start();
+    }
+
+    private boolean exists(long calId, String title, long start) {
+        Cursor c = null;
+        try {
+            c = getContentResolver().query(
+                    CalendarContract.Events.CONTENT_URI,
+                    new String[]{CalendarContract.Events._ID},
+                    CalendarContract.Events.CALENDAR_ID + "=? AND "
+                            + CalendarContract.Events.TITLE + "=? AND "
+                            + CalendarContract.Events.DTSTART + "=?",
+                    new String[]{String.valueOf(calId), title, String.valueOf(start)},
+                    null);
+            return c != null && c.moveToFirst();
+        } catch (Exception e) {
+            return false;
+        } finally {
+            if (c != null) c.close();
+        }
     }
 
     private long primaryCalendarId() {
