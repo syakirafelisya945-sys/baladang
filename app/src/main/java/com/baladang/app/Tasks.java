@@ -13,22 +13,18 @@ import java.util.Locale;
 /** Hitung tugas jagung dari data yang dicerminkan dari WebView. */
 final class Tasks {
 
-    static final int[] HST = {0, 7, 11, 18, 29, 38, 48, 62, 78, 105};
+    static final int[] HST = {0, 7, 20, 45, 60, 98, 105};
     static final String[] KEY = {
-            "tanam", "sulam", "pupuk1", "siang", "pupuk2",
-            "hama1", "hama2", "cek1", "cek2", "panen"
+            "tanam", "sulam", "pupuk1", "pupuk2", "rempel", "semprot", "panen"
     };
     static final String[] LABEL = {
             "Tugal / tanam",
             "Cek tumbuh + penyulaman",
-            "Pupuk 1 - Phonska + 1/3 Urea",
-            "Penyiangan / kored",
-            "Pupuk 2 - sisa Urea + pembumbutan",
-            "Semprot hama 1",
-            "Semprot hama 2",
-            "Cek penggerek tongkol",
-            "Cek akhir + persiapan panen",
-            "Panen"
+            "Pemupukan I + semprot gulma",
+            "Pemupukan II (pra-bunga)",
+            "Rempel daun tua",
+            "Semprot gulma pra-panen",
+            "Panen & penimbangan"
     };
 
     static final String[] BULAN = {

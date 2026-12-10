@@ -40,7 +40,7 @@ final class Messages {
         boolean adaSemprot = false;
         boolean adaPupuk = false;
         for (Tasks.Item it : dekat) {
-            if (it.key.startsWith("hama")) adaSemprot = true;
+            if (it.key.startsWith("semprot")) adaSemprot = true;
             if (it.key.startsWith("pupuk")) adaPupuk = true;
         }
 
