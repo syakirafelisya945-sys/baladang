@@ -20,16 +20,20 @@ import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
 import android.provider.CalendarContract;
+import android.provider.MediaStore;
 import android.webkit.JavascriptInterface;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
 import android.widget.Toast;
 
+import androidx.core.content.FileProvider;
+
 import org.json.JSONArray;
 import org.json.JSONObject;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
 import java.io.InputStream;
 import java.io.OutputStream;
 import java.nio.charset.StandardCharsets;
@@ -46,11 +50,15 @@ public class MainActivity extends Activity {
     private static final int REQ_NOTIF = 2003;
     private static final int REQ_SAVE = 2004;
     private static final int REQ_OPEN = 2005;
+    private static final int REQ_FOTO_PICK = 2006;
+    private static final int REQ_FOTO_CAM = 2007;
+    private static final int REQ_CAM_PERM = 2008;
 
     private WebView web;
     private String pendingCal = null;
     private String pendingSave = null;
     private boolean locating = false;
+    private File pendingCamFile = null;
 
     @Override
     protected void onCreate(Bundle state) {
@@ -288,6 +296,156 @@ public class MainActivity extends Activity {
             }
             insertEvents(json);
         }
+
+        /* ---------- foto bukti kerja ---------- */
+
+        @JavascriptInterface
+        public void pilihFoto() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        Intent i = new Intent(Intent.ACTION_PICK);
+                        i.setType("image/*");
+                        startActivityForResult(i, REQ_FOTO_PICK);
+                    } catch (Exception e) {
+                        toast("Tidak ada aplikasi galeri");
+                    }
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public void ambilFoto() {
+            runOnUiThread(new Runnable() {
+                @Override
+                public void run() {
+                    MainActivity.this.mulaiKamera();
+                }
+            });
+        }
+
+        @JavascriptInterface
+        public String fotoThumb(String path) {
+            if (path == null || path.isEmpty()) return "";
+            try {
+                String base = getFilesDir().getAbsolutePath() + File.separator;
+                if (!new File(path).getAbsolutePath().startsWith(base)) return "";
+            } catch (Exception e) {
+                return "";
+            }
+            return Foto.thumbData(path);
+        }
+
+        @JavascriptInterface
+        public void hapusFoto(String path) {
+            if (path == null || path.isEmpty()) return;
+            try {
+                String base = getFilesDir().getAbsolutePath() + File.separator;
+                if (new File(path).getAbsolutePath().startsWith(base)) Foto.hapus(path);
+            } catch (Exception ignored) {
+            }
+        }
+
+        /* ---------- asisten AI ---------- */
+
+        @JavascriptInterface
+        public boolean hasApiKey() {
+            return Store.hasApiKey(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void setApiKey(String key) {
+            Store.saveApiKey(MainActivity.this, key);
+        }
+
+        @JavascriptInterface
+        public void hapusApiKey() {
+            Store.saveApiKey(MainActivity.this, "");
+        }
+
+        @JavascriptInterface
+        public String getAiModel() {
+            return Store.aiModel(MainActivity.this);
+        }
+
+        @JavascriptInterface
+        public void setAiModel(String model) {
+            Store.saveAiModel(MainActivity.this, model);
+        }
+
+        @JavascriptInterface
+        public void tanyaAI(final String prompt, final String fotoPath) {
+            new Thread(new Runnable() {
+                @Override
+                public void run() {
+                    try {
+                        String key = Store.apiKey(MainActivity.this);
+                        String model = Store.aiModel(MainActivity.this);
+                        if (key.isEmpty()) {
+                            js("window.__onAIError('API key belum diisi. Buka Setelan > Asisten AI.')");
+                            return;
+                        }
+                        if (fotoPath == null || fotoPath.isEmpty() || !new File(fotoPath).exists()) {
+                            js("window.__onAIError('Foto tidak ditemukan. Simpan ulang catatan ini.')");
+                            return;
+                        }
+                        String jawab = Foto.tanyaGemini(key, model, prompt, fotoPath);
+                        js("window.__onAI(" + JSONObject.quote(jawab) + ")");
+                    } catch (Exception e) {
+                        String msg = e.getMessage() == null ? "Gagal menghubungi AI" : e.getMessage();
+                        js("window.__onAIError(" + JSONObject.quote(msg) + ")");
+                    }
+                }
+            }).start();
+        }
+    }
+
+    /* -------------------- foto: kamera & galeri -------------------- */
+    private void mulaiKamera() {
+        if (checkSelfPermission(Manifest.permission.CAMERA) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(new String[]{Manifest.permission.CAMERA}, REQ_CAM_PERM);
+            return;
+        }
+        doKamera();
+    }
+
+    private void doKamera() {
+        try {
+            File tmp = new File(getCacheDir(), "kamera.jpg");
+            if (tmp.exists()) tmp.delete();
+            pendingCamFile = tmp;
+            Uri out = FileProvider.getUriForFile(this, getPackageName() + ".fileprovider", tmp);
+            Intent i = new Intent(MediaStore.ACTION_IMAGE_CAPTURE);
+            i.putExtra(MediaStore.EXTRA_OUTPUT, out);
+            i.addFlags(Intent.FLAG_GRANT_WRITE_URI_PERMISSION | Intent.FLAG_GRANT_READ_URI_PERMISSION);
+            i.setClipData(ClipData.newUri(getContentResolver(), "foto", out));
+            startActivityForResult(i, REQ_FOTO_CAM);
+        } catch (Exception e) {
+            pendingCamFile = null;
+            toast("Kamera tidak tersedia");
+        }
+    }
+
+    private void imporFoto(final Uri uri) {
+        imporFoto(uri, null);
+    }
+
+    private void imporFoto(final Uri uri, final File hapusSumber) {
+        new Thread(new Runnable() {
+            @Override
+            public void run() {
+                try {
+                    String path = Foto.simpan(MainActivity.this, uri);
+                    js("window.__onFoto(" + JSONObject.quote(path) + ")");
+                } catch (Exception e) {
+                    String msg = e.getMessage() == null ? "Gagal menyimpan foto" : e.getMessage();
+                    js("window.__onFotoError(" + JSONObject.quote(msg) + ")");
+                } finally {
+                    if (hapusSumber != null && hapusSumber.exists()) hapusSumber.delete();
+                }
+            }
+        }).start();
     }
 
     /* -------------------- lokasi -------------------- */
@@ -419,6 +577,24 @@ public class MainActivity extends Activity {
             } catch (Exception e) {
                 toast("File cadangan tidak dikenali");
             }
+            return;
+        }
+
+        if (req == REQ_FOTO_PICK) {
+            if (code != RESULT_OK || data == null || data.getData() == null) return;
+            imporFoto(data.getData());
+            return;
+        }
+
+        if (req == REQ_FOTO_CAM) {
+            File tmp = pendingCamFile;
+            pendingCamFile = null;
+            if (code != RESULT_OK || tmp == null || !tmp.exists() || tmp.length() == 0) {
+                if (tmp != null && tmp.exists()) tmp.delete();
+                js("window.__onFotoError('Foto batal diambil')");
+                return;
+            }
+            imporFoto(Uri.fromFile(tmp), tmp);
         }
     }
 
@@ -444,6 +620,15 @@ public class MainActivity extends Activity {
                 doLocate();
             } else {
                 js("window.__onLocationError('Izin lokasi ditolak - isi koordinat manual')");
+            }
+        }
+
+        if (code == REQ_CAM_PERM) {
+            boolean ok = res.length > 0 && res[0] == PackageManager.PERMISSION_GRANTED;
+            if (ok) {
+                doKamera();
+            } else {
+                js("window.__onFotoError('Izin kamera ditolak - pakai Galeri')");
             }
         }
     }

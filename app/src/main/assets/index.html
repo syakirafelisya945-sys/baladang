@@ -761,6 +761,79 @@
           transform: translateX(52px);
         }
       }
+      /* ---------- jurnal foto (bukti kerja) ---------- */
+      .jcard {
+        display: flex;
+        gap: 10px;
+        background: var(--card);
+        border: 1px solid var(--line);
+        border-radius: 14px;
+        padding: 10px;
+        margin-bottom: 10px;
+      }
+      .jthumb {
+        width: 72px;
+        height: 72px;
+        border-radius: 10px;
+        object-fit: cover;
+        background: var(--card2);
+        flex: none;
+      }
+      .jthumb.jno {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 24px;
+        color: var(--dim);
+      }
+      .jbody {
+        flex: 1;
+        min-width: 0;
+      }
+      .jrow {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        flex-wrap: wrap;
+      }
+      .jbadge {
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        font-weight: 600;
+      }
+      .jdate {
+        font-size: 11.5px;
+        color: var(--dim);
+      }
+      .jmeta {
+        font-size: 12.5px;
+        color: var(--txt);
+        margin-top: 4px;
+        word-break: break-word;
+      }
+      .jai {
+        margin-top: 6px;
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--card2);
+        border: 1px solid var(--line);
+        font-size: 12.5px;
+        line-height: 1.55;
+      }
+      .jacts {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+        flex-wrap: wrap;
+      }
+      .prevfoto img {
+        width: 100%;
+        max-height: 220px;
+        object-fit: cover;
+        border-radius: 12px;
+        margin-top: 8px;
+      }
       @media (prefers-reduced-motion: reduce) {
         .stalk,
         .stalk .cob,
@@ -786,6 +859,7 @@
 
     <div id="v-ladang"></div>
     <div id="v-uang" style="display: none"></div>
+    <div id="v-jurnal" style="display: none"></div>
     <div id="v-setelan" style="display: none"></div>
 
     <button class="fab" id="fab">+ Lahan</button>
@@ -794,9 +868,56 @@
       <button data-tab="ladang" class="on">
         <span class="ic">&#127806;</span>Ladang
       </button>
+      <button data-tab="jurnal"><span class="ic">&#128247;</span>Jurnal</button>
       <button data-tab="uang"><span class="ic">&#128176;</span>Uang</button>
       <button data-tab="setelan"><span class="ic">&#9881;</span>Setelan</button>
     </nav>
+
+    <!-- sheet catat kerja (foto bukti) -->
+    <div class="overlay" id="ovKerja">
+      <div class="sheet">
+        <h2>Catat kerja</h2>
+        <label>Jenis kegiatan</label>
+        <div class="chips" id="kerjaJenis"></div>
+        <label>Lahan (opsional)</label>
+        <select id="fKerjaLahan"></select>
+        <label>Tanggal</label>
+        <input id="fKerjaTgl" type="date" />
+        <label>Catatan (opsional)</label>
+        <input
+          id="fKerjaCat"
+          placeholder="mis. semprot hama, 2 tangki"
+          autocomplete="off"
+        />
+        <label>Foto bukti</label>
+        <div class="btns">
+          <button class="mini" data-act="kamera">Kamera</button>
+          <button class="mini" data-act="galeri">Galeri</button>
+        </div>
+        <div class="prevfoto" id="kerjaPrev"></div>
+        <div class="tip">
+          Foto diperkecil &amp; disimpan di HP ini saja. Tidak diunggah ke
+          mana-mana.
+        </div>
+        <div class="btns" style="margin-top: 12px">
+          <button class="primary" id="btnKerjaSave" style="flex: 1">
+            Simpan
+          </button>
+          <button class="ghost" id="btnKerjaCancel">Batal</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- sheet hasil AI -->
+    <div class="overlay" id="ovAI">
+      <div class="sheet">
+        <h2 id="ovAITitle">Cek foto dengan AI</h2>
+        <div id="ovAIBody" class="jai"></div>
+        <div class="btns" style="margin-top: 12px">
+          <button class="primary" id="btnAITutup" style="flex: 1">Tutup</button>
+        </div>
+      </div>
+    </div>
 
     <!-- sheet lahan -->
     <div class="overlay" id="ovLahan">
@@ -1191,6 +1312,7 @@
           return {
             versi: 3,
             lahan: [],
+            jurnal: [],
             profil: { xp: 0, streak: 0, lastOpen: "" },
             settings: {
               lat: null,
@@ -1237,10 +1359,41 @@
           }
           return out;
         }
+        var JENIS_KERJA = [
+          ["semprot", "Semprot", "#7dd3fc"],
+          ["pupuk", "Pupuk", "#a3e635"],
+          ["babat", "Babat", "#fbbf24"],
+          ["panen", "Panen", "#fb923c"],
+          ["tanam", "Tanam", "#c4b5fd"],
+          ["lain", "Lain", "#9db8a4"],
+        ];
+        function jenisInfo(k) {
+          for (var i = 0; i < JENIS_KERJA.length; i++) {
+            if (JENIS_KERJA[i][0] === k) return JENIS_KERJA[i];
+          }
+          return JENIS_KERJA[JENIS_KERJA.length - 1];
+        }
+        function migrateJurnal(j) {
+          j = j || {};
+          return {
+            id:
+              j.id ||
+              "j" +
+                Date.now().toString(36) +
+                Math.random().toString(36).slice(2, 6),
+            tgl: j.tgl || ymd(today()),
+            jenis: j.jenis || "lain",
+            lahanId: j.lahanId || "",
+            catatan: j.catatan || "",
+            foto: j.foto || "",
+            ai: j.ai || "",
+          };
+        }
         function migrate(o) {
           var b = blank();
           if (!o) return b;
           b.lahan = (o.lahan || []).map(migrateLahan);
+          b.jurnal = (o.jurnal || []).map(migrateJurnal);
           if (o.settings) b.settings = Object.assign(b.settings, o.settings);
           if (o.profil) b.profil = Object.assign(b.profil, o.profil);
           if (!b.settings.kategori || !b.settings.kategori.length)
@@ -1272,6 +1425,9 @@
           paramLahan: null,
           taskLahan: null,
           taskKey: null,
+          kerjaJenis: "semprot",
+          kerjaFoto: "",
+          aiId: null,
         };
 
         function syncNative() {
@@ -1695,15 +1851,19 @@
         /* ---------- render ---------- */
         var appL = document.getElementById("v-ladang");
         var appU = document.getElementById("v-uang");
+        var appJ = document.getElementById("v-jurnal");
         var appS = document.getElementById("v-setelan");
 
         function render() {
           weatherChip();
           renderLadang();
+          renderJurnal();
           renderUang();
           renderSetelan();
           document.getElementById("v-ladang").style.display =
             state.tab === "ladang" ? "" : "none";
+          document.getElementById("v-jurnal").style.display =
+            state.tab === "jurnal" ? "" : "none";
           document.getElementById("v-uang").style.display =
             state.tab === "uang" ? "" : "none";
           document.getElementById("v-setelan").style.display =
@@ -2285,15 +2445,310 @@
             "</div>";
 
           html +=
+            '<div class="card"><div class="h2" style="margin-top:0">Asisten AI (opsional)</div>' +
+            '<div class="krow"><span>Status</span><span class="v">' +
+            (hasAiKey() ? "aktif" : "belum ada key") +
+            "</span></div>" +
+            '<label style="margin-top:8px">API key Gemini</label>' +
+            '<input id="fAiKey" type="password" placeholder="AIza..." autocomplete="off">' +
+            "<label>Model</label>" +
+            '<input id="fAiModel" value="' +
+            esc(aiModelName()) +
+            '">' +
+            '<div class="btns">' +
+            '<button class="primary mini" data-act="saveKey">Simpan</button>' +
+            '<button class="mini ghost danger" data-act="hapusKey">Hapus key</button>' +
+            "</div>" +
+            '<div class="tip">Dipakai hanya saat menekan "Cek AI" di Jurnal. Key disimpan di HP ini dan tidak ikut file cadangan .json. Tanpa key, aplikasi tetap normal.</div>' +
+            "</div>";
+
+          html +=
             '<div class="card"><div class="h2" style="margin-top:0">Tentang</div>' +
-            '<div class="krow"><span>Versi</span><span class="v">3.0</span></div>' +
+            '<div class="krow"><span>Versi</span><span class="v">3.1</span></div>' +
             '<div class="krow"><span>Data</span><span class="v">' +
             db.lahan.length +
-            " lahan</span></div>" +
+            " lahan &middot; " +
+            (db.jurnal || []).length +
+            " catatan</span></div>" +
             '<div class="tip">Baladang — asisten ladang. Offline, data di HP ini.</div></div>';
 
           appS.innerHTML = html;
         }
+
+        /* ---------- jurnal: foto bukti kerja ---------- */
+        var fotoCache = {};
+
+        function hasAiKey() {
+          try {
+            if (typeof Android !== "undefined" && Android.hasApiKey)
+              return !!Android.hasApiKey();
+          } catch (e) {}
+          return false;
+        }
+        function aiModelName() {
+          try {
+            if (typeof Android !== "undefined" && Android.getAiModel) {
+              var m = Android.getAiModel();
+              if (m) return m;
+            }
+          } catch (e) {}
+          return "gemini-2.5-flash-lite";
+        }
+
+        function renderJurnal() {
+          var list = (db.jurnal || []).slice().sort(function (a, b) {
+            return a.tgl < b.tgl ? 1 : a.tgl > b.tgl ? -1 : 0;
+          });
+          var html = "";
+          html +=
+            '<div class="card"><div class="h2" style="margin-top:0">Bukti kerja</div>' +
+            '<div class="tip">Foto + tanggal untuk semprot, pupuk, babat, panen. Semua tersimpan di HP ini.</div>' +
+            '<div class="btns"><button class="primary mini" data-act="kerjaBaru">+ Catat kerja</button></div></div>';
+
+          if (!list.length) {
+            html +=
+              '<div class="empty"><div class="big">&#128247;</div>Belum ada catatan kerja.<br>Mulai dari tombol di atas.</div>';
+          } else {
+            var key = hasAiKey();
+            list.forEach(function (j) {
+              var info = jenisInfo(j.jenis);
+              var l = j.lahanId ? byId(j.lahanId) : null;
+              html += '<div class="jcard">';
+              html += j.foto
+                ? '<img class="jthumb" data-foto="' +
+                  esc(j.foto) +
+                  '" alt="foto kerja">'
+                : '<div class="jthumb jno">&#128247;</div>';
+              html += '<div class="jbody"><div class="jrow">';
+              html +=
+                '<span class="jbadge" style="background:' +
+                info[2] +
+                "22;color:" +
+                info[2] +
+                '">' +
+                esc(info[1]) +
+                "</span>";
+              html +=
+                '<span class="jdate">' + esc(fmt(parseD(j.tgl))) + "</span>";
+              html += "</div>";
+              if (l)
+                html +=
+                  '<div class="jmeta">&#127806; ' + esc(l.nama) + "</div>";
+              if (j.catatan)
+                html += '<div class="jmeta">' + esc(j.catatan) + "</div>";
+              if (j.ai)
+                html +=
+                  '<div class="jai">&#129302; ' +
+                  esc(j.ai).replace(/\n/g, "<br>") +
+                  "</div>";
+              html += '<div class="jacts">';
+              if (j.foto && key)
+                html +=
+                  '<button class="mini" data-act="jurnalAI" data-id="' +
+                  esc(j.id) +
+                  '">Cek AI</button>';
+              html +=
+                '<button class="mini ghost danger" data-act="jurnalDel" data-id="' +
+                esc(j.id) +
+                '">Hapus</button>';
+              html += "</div></div></div>";
+            });
+          }
+          appJ.innerHTML = html;
+          muatFoto();
+        }
+
+        function muatFoto() {
+          if (typeof Android === "undefined" || !Android.fotoThumb) return;
+          var imgs = document.querySelectorAll("img[data-foto]");
+          for (var i = 0; i < imgs.length; i++) {
+            (function (img) {
+              var p = img.getAttribute("data-foto");
+              if (!p || img.getAttribute("data-load") === "1") return;
+              img.setAttribute("data-load", "1");
+              if (fotoCache[p]) {
+                img.src = fotoCache[p];
+                return;
+              }
+              try {
+                var d = Android.fotoThumb(p);
+                if (d) {
+                  fotoCache[p] = d;
+                  img.src = d;
+                }
+              } catch (e) {}
+            })(imgs[i]);
+          }
+        }
+
+        function renderKerjaForm() {
+          var chips = "";
+          JENIS_KERJA.forEach(function (k) {
+            chips +=
+              '<span class="chip ' +
+              (state.kerjaJenis === k[0] ? "on" : "") +
+              '" data-act="pilihJenis" data-jenis="' +
+              k[0] +
+              '">' +
+              k[1] +
+              "</span>";
+          });
+          var w = document.getElementById("kerjaJenis");
+          if (w) w.innerHTML = chips;
+
+          var sel = document.getElementById("fKerjaLahan");
+          if (sel) {
+            var opt = '<option value="">&mdash; tanpa lahan &mdash;</option>';
+            (db.lahan || []).forEach(function (l) {
+              if (l.arsip) return;
+              opt +=
+                '<option value="' +
+                esc(l.id) +
+                '">' +
+                esc(l.nama) +
+                "</option>";
+            });
+            sel.innerHTML = opt;
+            sel.value = state.kerjaLahan || "";
+          }
+
+          var tgl = document.getElementById("fKerjaTgl");
+          if (tgl) tgl.value = state.kerjaTgl || ymd(today());
+
+          var prev = document.getElementById("kerjaPrev");
+          if (prev) {
+            if (state.kerjaFoto && fotoCache[state.kerjaFoto]) {
+              prev.innerHTML =
+                '<img src="' +
+                fotoCache[state.kerjaFoto] +
+                '" alt="pratinjau">';
+            } else if (state.kerjaFoto) {
+              prev.innerHTML = '<div class="tip">Foto siap disimpan.</div>';
+            } else {
+              prev.innerHTML = "";
+            }
+          }
+        }
+
+        function openKerja() {
+          state.kerjaJenis = "semprot";
+          state.kerjaFoto = "";
+          state.kerjaLahan = "";
+          state.kerjaTgl = ymd(today());
+          renderKerjaForm();
+          var cat = document.getElementById("fKerjaCat");
+          if (cat) cat.value = "";
+          document.getElementById("ovKerja").classList.add("on");
+        }
+
+        function simpanKerja() {
+          var catEl = document.getElementById("fKerjaCat");
+          var cat = (catEl ? catEl.value : "").trim();
+          var tglEl = document.getElementById("fKerjaTgl");
+          var tgl = (tglEl ? tglEl.value : "") || ymd(today());
+          var sel = document.getElementById("fKerjaLahan");
+          var lahanId = sel ? sel.value : "";
+          if (!cat && !state.kerjaFoto) {
+            toast("Isi catatan atau ambil foto dulu");
+            return;
+          }
+          db.jurnal = db.jurnal || [];
+          db.jurnal.push({
+            id:
+              "j" +
+              Date.now().toString(36) +
+              Math.random().toString(36).slice(2, 6),
+            tgl: tgl,
+            jenis: state.kerjaJenis,
+            lahanId: lahanId,
+            catatan: cat,
+            foto: state.kerjaFoto,
+            ai: "",
+          });
+          state.kerjaFoto = "";
+          save();
+          state.tab = "jurnal";
+          closeOverlays();
+          toast("Catatan kerja disimpan");
+        }
+
+        function aiKerja(id) {
+          var j = null;
+          (db.jurnal || []).forEach(function (x) {
+            if (x.id === id) j = x;
+          });
+          if (!j || !j.foto) {
+            toast("Catatan ini tanpa foto");
+            return;
+          }
+          if (!hasAiKey()) {
+            toast("Isi API key di Setelan dulu");
+            return;
+          }
+          var body = document.getElementById("ovAIBody");
+          document.getElementById("ovAITitle").textContent =
+            "Cek foto dengan AI";
+          if (body) body.textContent = "Menganalisis foto...";
+          document.getElementById("ovAI").classList.add("on");
+          state.aiId = id;
+
+          var l = j.lahanId ? byId(j.lahanId) : null;
+          var prompt =
+            "Kamu asisten agronom untuk petani Indonesia. Jenis kegiatan: " +
+            jenisInfo(j.jenis)[1] +
+            ". Lahan: " +
+            (l ? l.nama : "tidak disebut") +
+            ". Catatan petani: " +
+            (j.catatan || "tidak ada") +
+            ". Periksa foto ini: (1) apakah foto jelas menunjukkan tanaman atau kegiatan, " +
+            "(2) gejala hama, penyakit, atau kekurangan unsur hara yang terlihat, " +
+            "(3) tiga saran tindakan praktis dan murah, (4) tingkat keyakinan. " +
+            "Jawab ringkas dalam bahasa Indonesia, maksimal 120 kata. " +
+            "Kalau foto tidak relevan, katakan apa adanya.";
+          try {
+            if (typeof Android !== "undefined" && Android.tanyaAI)
+              Android.tanyaAI(prompt, j.foto);
+            else if (body) body.textContent = "AI hanya jalan di aplikasi.";
+          } catch (e) {
+            if (body) body.textContent = "Gagal memanggil AI.";
+          }
+        }
+
+        window.__onFoto = function (path) {
+          if (!path) {
+            toast("Foto batal");
+            return;
+          }
+          state.kerjaFoto = path;
+          var d = "";
+          try {
+            if (typeof Android !== "undefined" && Android.fotoThumb)
+              d = Android.fotoThumb(path);
+          } catch (e) {}
+          if (d) fotoCache[path] = d;
+          renderKerjaForm();
+          toast("Foto siap");
+        };
+        window.__onFotoError = function (msg) {
+          toast(msg || "Foto gagal");
+        };
+        window.__onAI = function (text) {
+          var id = state.aiId;
+          (db.jurnal || []).forEach(function (j) {
+            if (j.id === id) j.ai = text;
+          });
+          var body = document.getElementById("ovAIBody");
+          if (body) body.textContent = text;
+          if (id) {
+            save(false);
+            render();
+          }
+          toast("Selesai dianalisis");
+        };
+        window.__onAIError = function (msg) {
+          var body = document.getElementById("ovAIBody");
+          if (body) body.textContent = msg || "AI gagal menjawab";
+        };
 
         /* ---------- toast ---------- */
         function toast(msg) {
@@ -2735,6 +3190,13 @@
           closeOverlays();
         };
 
+        var elKerjaSave = document.getElementById("btnKerjaSave");
+        if (elKerjaSave) elKerjaSave.onclick = simpanKerja;
+        var elKerjaCancel = document.getElementById("btnKerjaCancel");
+        if (elKerjaCancel) elKerjaCancel.onclick = closeOverlays;
+        var elAITutup = document.getElementById("btnAITutup");
+        if (elAITutup) elAITutup.onclick = closeOverlays;
+
         document.addEventListener("click", function (e) {
           var tabBtn = e.target.closest ? e.target.closest("[data-tab]") : null;
           if (tabBtn) {
@@ -2902,6 +3364,67 @@
               if (typeof Android !== "undefined" && Android.openBackup) {
                 Android.openBackup();
               } else toast("Hanya di aplikasi");
+            } else if (act === "kerjaBaru") {
+              openKerja();
+            } else if (act === "pilihJenis") {
+              state.kerjaJenis = btn.getAttribute("data-jenis") || "lain";
+              renderKerjaForm();
+            } else if (act === "kamera") {
+              if (typeof Android !== "undefined" && Android.ambilFoto)
+                Android.ambilFoto();
+              else toast("Kamera hanya di aplikasi");
+            } else if (act === "galeri") {
+              if (typeof Android !== "undefined" && Android.pilihFoto)
+                Android.pilihFoto();
+              else toast("Galeri hanya di aplikasi");
+            } else if (act === "jurnalAI") {
+              aiKerja(btn.getAttribute("data-id"));
+            } else if (act === "jurnalDel") {
+              var jid = btn.getAttribute("data-id");
+              if (confirm("Hapus catatan kerja ini beserta fotonya?")) {
+                var buang = null;
+                db.jurnal = (db.jurnal || []).filter(function (x) {
+                  if (x.id === jid) {
+                    buang = x;
+                    return false;
+                  }
+                  return true;
+                });
+                if (buang && buang.foto) {
+                  try {
+                    if (typeof Android !== "undefined" && Android.hapusFoto)
+                      Android.hapusFoto(buang.foto);
+                  } catch (e) {}
+                  delete fotoCache[buang.foto];
+                }
+                save();
+                toast("Catatan dihapus");
+              }
+            } else if (act === "saveKey") {
+              var kEl = document.getElementById("fAiKey");
+              var k = kEl ? kEl.value.trim() : "";
+              if (!k) {
+                toast("Isi API key dulu");
+                return;
+              }
+              try {
+                Android.setApiKey(k);
+                var mEl = document.getElementById("fAiModel");
+                if (mEl) Android.setAiModel(mEl.value.trim());
+                if (kEl) kEl.value = "";
+                save();
+                toast("API key disimpan");
+              } catch (e) {
+                toast("Hanya di aplikasi");
+              }
+            } else if (act === "hapusKey") {
+              try {
+                Android.hapusApiKey();
+                save();
+                toast("API key dihapus");
+              } catch (e) {
+                toast("Hanya di aplikasi");
+              }
             } else if (act === "reset") {
               if (
                 confirm(

@@ -13,6 +13,8 @@ final class Store {
     private static final String K_WEATHER = "weather_cache";
     private static final String K_PAGI = "jam_pagi";
     private static final String K_MALAM = "jam_malam";
+    private static final String K_AIKEY = "ai_key";
+    private static final String K_AIMODEL = "ai_model";
 
     private Store() {
     }
@@ -72,5 +74,28 @@ final class Store {
 
     static String malam(Context c) {
         return p(c).getString(K_MALAM, "20:00");
+    }
+
+    /* ---------- asisten AI (key milik pengguna, tidak ditanam di APK) ---------- */
+
+    static String apiKey(Context c) {
+        return p(c).getString(K_AIKEY, "");
+    }
+
+    static void saveApiKey(Context c, String key) {
+        p(c).edit().putString(K_AIKEY, key == null ? "" : key.trim()).apply();
+    }
+
+    static boolean hasApiKey(Context c) {
+        return !apiKey(c).isEmpty();
+    }
+
+    static String aiModel(Context c) {
+        return p(c).getString(K_AIMODEL, "gemini-2.5-flash-lite");
+    }
+
+    static void saveAiModel(Context c, String model) {
+        p(c).edit().putString(K_AIMODEL,
+                model == null || model.trim().isEmpty() ? "gemini-2.5-flash-lite" : model.trim()).apply();
     }
 }
